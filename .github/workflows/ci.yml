@@ -1,0 +1,148 @@
+name: Banking QA Automation CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: 'TestNG Suite to Execute'
+        required: true
+        default: 'regression'
+        type: choice
+        options:
+          - regression
+          - smoke
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  e2e-regression:
+    name: Run Selenium + MySQL + Allure Suite
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root_ci_password
+          MYSQL_DATABASE: banking_qa
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot_ci_password"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set Up Java 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'maven'
+
+      - name: Set Up Chrome Browser
+        uses: browser-actions/setup-chrome@v1
+
+      - name: Determine Suite XML
+        id: suite_cfg
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.suite }}" = "smoke" ]; then
+            echo "suite_file=smoke-suite.xml" >> "$GITHUB_OUTPUT"
+          else
+            echo "suite_file=testng.xml" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Execute Maven Test Suite (Headless Chrome)
+        env:
+          DB_PASSWORD: root_ci_password
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: gemini-3.8-flash
+        run: |
+          mvn clean test -B \
+            -DsuiteXmlFile=${{ steps.suite_cfg.outputs.suite_file }} \
+            -Dbrowser=chrome \
+            -Dheadless=true
+
+      - name: Fetch Previous Allure History (gh-pages)
+        if: always()
+        continue-on-error: true
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: gh-pages-history
+
+      - name: Generate Interactive Allure HTML Report
+        if: always()
+        run: |
+          ALLURE_VERSION="2.29.0"
+          curl -fsSL "https://github.com/allure-framework/allure2/releases/download/${ALLURE_VERSION}/allure-${ALLURE_VERSION}.tgz" -o /tmp/allure.tgz
+          tar -xzf /tmp/allure.tgz -C /tmp
+          if [ -d "gh-pages-history/history" ] && [ -d "target/allure-results" ]; then
+            cp -r gh-pages-history/history target/allure-results/history
+          fi
+          /tmp/allure-${ALLURE_VERSION}/bin/allure generate target/allure-results --clean -o target/allure-report
+
+      - name: Write Markdown Test Summary to GitHub Step Summary
+        if: always()
+        run: |
+          python3 - << 'EOF'
+          import os, xml.etree.ElementTree as ET
+
+          summary_path = os.environ["GITHUB_STEP_SUMMARY"]
+          suite_file = "${{ steps.suite_cfg.outputs.suite_file }}"
+          results_xml = "target/surefire-reports/testng-results.xml"
+
+          lines = [
+              "## Banking QA Automation Suite — CI Execution Summary\n",
+              f"- **Suite XML:** `{suite_file}`",
+              "- **Browser:** `chrome` (`headless=true`)",
+              "- **Database:** MySQL 8.0 (`banking_qa`)\n",
+          ]
+
+          if os.path.exists(results_xml):
+              root = ET.parse(results_xml).getroot()
+              total = root.attrib.get("total", "0")
+              passed = root.attrib.get("passed", "0")
+              failed = root.attrib.get("failed", "0")
+              skipped = root.attrib.get("skipped", "0")
+              lines.extend([
+                  "| Total | Passed | Failed | Skipped |",
+                  "| :---: | :---: | :---: | :---: |",
+                  f"| {total} | {passed} | {failed} | {skipped} |\n",
+              ])
+          else:
+              lines.append("> Warning: `target/surefire-reports/testng-results.xml` was not generated.\n")
+
+          with open(summary_path, "a", encoding="utf-8") as f:
+              f.write("\n".join(lines) + "\n")
+          EOF
+
+      - name: Upload Allure & Automation Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: banking-qa-reports-${{ github.run_number }}
+          path: |
+            target/allure-report/
+            target/allure-results/
+            target/logs/
+          retention-days: 14
+
+      - name: Deploy Allure Report to GitHub Pages
+        if: always() && github.event_name != 'pull_request' && hashFiles('target/allure-report/index.html') != ''
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./target/allure-report
+          publish_branch: gh-pages
