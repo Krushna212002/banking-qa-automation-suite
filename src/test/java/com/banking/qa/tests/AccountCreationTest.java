@@ -20,22 +20,23 @@ public class AccountCreationTest extends BaseTest {
     @Test(groups = {"smoke", "accounts"}, description = "Create new SAVINGS account via UI and verify MySQL INNER JOIN & GROUP BY")
     @Severity(SeverityLevel.CRITICAL)
     public void testCreateAccountAndVerifyDatabase() {
-        String uniqueEmail = "kavya." + UUID.randomUUID().toString().substring(0, 6) + "@neobank.test";
+        String uniqueEmail = "gauri." + UUID.randomUUID().toString().substring(0, 6) + "@neobank.test";
 
         CreateAccountPage createPage = new LoginPage(driver())
                 .open()
                 .loginAs("admin@neobank.test", "Bank@123")
                 .goToCreateAccount();
 
-        createPage.fillAndSubmit("Kavya Reddy", uniqueEmail, "+1-415-555-0188",
-                "Hyderabad", "SAVINGS", "12500.00", "30000.00");
+        createPage.fillAndSubmit("Gauri Deshpande", uniqueEmail, "+91-20-2543-0188",
+                "Pune", "SAVINGS", "12500.00", "30000.00");
 
         String success = createPage.getSuccessMessage();
         Assert.assertTrue(success.contains("created successfully"), "Expected account creation confirmation: " + success);
 
         Map<String, String> dbRecord = DatabaseHelper.getCustomerAccountByEmail(uniqueEmail);
         Assert.assertFalse(dbRecord.isEmpty(), "Created customer and account must exist in MySQL");
-        Assert.assertEquals(dbRecord.get("full_name"), "Kavya Reddy");
+        Assert.assertEquals(dbRecord.get("full_name"), "Gauri Deshpande");
+        Assert.assertEquals(dbRecord.get("city"), "Pune");
         Assert.assertEquals(dbRecord.get("account_type"), "SAVINGS");
         Assert.assertEquals(dbRecord.get("balance"), "12500.00");
         Assert.assertEquals(dbRecord.get("status"), "ACTIVE");
@@ -47,22 +48,22 @@ public class AccountCreationTest extends BaseTest {
         Assert.assertTrue(accountsPage.hasAccountRow(dbRecord.get("account_number")));
 
         // Verify duplicate email rejection
-        createPage.open().fillAndSubmit("Kavya Duplicate", uniqueEmail, "+1-415-555-0189",
-                "Hyderabad", "CURRENT", "1000.00", "10000.00");
+        createPage.open().fillAndSubmit("Gauri Duplicate", uniqueEmail, "+91-20-2543-0189",
+                "Pune", "CURRENT", "1000.00", "10000.00");
         Assert.assertTrue(createPage.getErrorMessage().contains("already exists"));
     }
 
     @Test(groups = {"accounts"}, description = "Reject negative initial deposit during onboarding")
     @Severity(SeverityLevel.NORMAL)
     public void testNegativeOpeningDepositRejected() {
-        String uniqueEmail = "neg." + UUID.randomUUID().toString().substring(0, 6) + "@neobank.test";
+        String uniqueEmail = "vaibhav." + UUID.randomUUID().toString().substring(0, 6) + "@neobank.test";
 
         CreateAccountPage createPage = new LoginPage(driver())
                 .open()
                 .loginAs("admin@neobank.test", "Bank@123")
                 .goToCreateAccount()
-                .fillAndSubmit("Negative Deposit User", uniqueEmail, "+1-415-555-0190",
-                        "Delhi", "SAVINGS", "-500.00", "20000.00");
+                .fillAndSubmit("Vaibhav Kulkarni", uniqueEmail, "+91-253-241-0190",
+                        "Nashik", "SAVINGS", "-500.00", "20000.00");
 
         Assert.assertTrue(createPage.getErrorMessage().contains("cannot be negative"));
         Assert.assertTrue(DatabaseHelper.getCustomerAccountByEmail(uniqueEmail).isEmpty());

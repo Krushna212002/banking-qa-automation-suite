@@ -21,10 +21,10 @@ Live Allure Report: **https://Krushna212002.github.io/banking-qa-automation-suit
 
 ## Dual-Role Demo Credentials
 
-| Role | Email | Password | Linked Account | Access Scope |
-| :--- | :--- | :--- | :--- | :--- |
-| **Bank Admin** | `admin@neobank.test` | `Bank@123` | All Accounts | Full treasury access, customer onboarding, Freeze/Unfreeze modal, loan underwriting, `/audit-logs` |
-| **Retail Customer** | `aarav.sharma@neobank.test` | `Customer@123` | `ACC1001` | Personal dashboard, transfers, beneficiaries, loan applications, CSV statement export, `/profile` (blocked with HTTP `403` on Admin routes) |
+| Role | Persona &amp; City | Email | Password | Linked Account | Access Scope |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Bank Admin** | `Rajeshwari Deshmukh` (Pune) | `admin@neobank.test` | `Bank@123` | All Accounts (INR) | Full treasury access, customer onboarding, Freeze/Unfreeze modal, loan underwriting, `/audit-logs` |
+| **Retail Customer** | `Atharva Kulkarni` (Pune) | `atharva.kulkarni@neobank.test` | `Customer@123` | `ACC1001` | Personal dashboard (₹ / INR), transfers, beneficiaries, loan applications, CSV statement export, `/profile` (blocked with HTTP `403` on Admin routes) |
 
 ---
 
@@ -34,10 +34,10 @@ Live Allure Report: **https://Krushna212002.github.io/banking-qa-automation-suit
 2. `/dashboard` — Role-aware KPI cards, interactive SVG Cashflow Trend & Canvas Liquidity Mix charts, accounts overview, and live activity feed.
 3. `/accounts` — Server-side search (`?q=`), status filter (`ALL`/`ACTIVE`/`FROZEN`), pagination, and Admin **Freeze / Unfreeze** confirmation modal (`[data-testid="confirm-status-modal"]`).
 4. `/create-account` — Customer onboarding & account opening (`SAVINGS` / `CURRENT` / `SALARY`) with duplicate-email and negative-deposit validation.
-5. `/beneficiaries` — Add, verify, and delete saved payees linked directly to fund transfers.
-6. `/transfer` — Quick beneficiary picker, live limit/fee preview, and instant or scheduled atomic fund transfers.
-7. `/loans` — Live JavaScript reducing-balance **EMI Calculator**, loan application form (`PERSONAL` / `HOME` / `AUTO`), and Admin approval/rejection underwriting table.
-8. `/transactions` — Multi-filter transaction ledger and **CSV Statement Download** (`/transactions/export.csv` -> `neobank-statement.csv`).
+5. `/beneficiaries` — Add, verify, and delete saved Marathi payees with Indian bank IFSC codes linked directly to fund transfers.
+6. `/transfer` — Quick beneficiary picker, live INR (`₹`) limit/fee preview, and instant or scheduled atomic fund transfers.
+7. `/loans` — Live JavaScript reducing-balance **EMI Calculator (INR)**, loan application form (`PERSONAL` / `HOME` / `AUTO`), and Admin approval/rejection underwriting table.
+8. `/transactions` — Multi-filter INR transaction ledger and **CSV Statement Download** (`/transactions/export.csv` -> `neobank-statement.csv` with `Amount (INR)`).
 9. `/audit-logs` (Admin only) & `/profile` (All users) — Immutable security audit trail and profile/2FA toggle preferences.
 
 ---
@@ -52,7 +52,7 @@ Live Allure Report: **https://Krushna212002.github.io/banking-qa-automation-suit
 | `NegativeBoundaryTransferTest` | Gemini AI (`gemini-3.8-flash`) + deterministic BVA negative transfer suite (zero, negative, >2 decimals, self-transfer, frozen target, daily limit, insufficient balance) |
 | `RoleBasedAccessControlTest` | Customer HTTP `403` block on `/audit-logs` + Admin Freeze/Unfreeze modal verified in `accounts` & `audit_logs` |
 | `LoanApprovalE2ETest` | Customer loan application -> Admin approval -> MySQL `loans.status='APPROVED'`, account balance credit & `LOAN_DISBURSAL` row |
-| `BeneficiaryAndStatementTest` | Add beneficiary -> Transfer -> Filter ledger -> Download `target/downloads/neobank-statement.csv` -> Exact row-by-row match against MySQL |
+| `BeneficiaryAndStatementTest` | Add beneficiary -> Transfer (INR) -> Filter ledger -> Download `target/downloads/neobank-statement.csv` -> Exact row-by-row match against MySQL |
 
 ---
 

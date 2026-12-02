@@ -1,5 +1,6 @@
 package com.banking.qa.tests;
 
+import com.banking.qa.pages.BasePage;
 import com.banking.qa.pages.LoansPage;
 import com.banking.qa.pages.LoginPage;
 import com.banking.qa.utils.DatabaseHelper;
@@ -24,17 +25,18 @@ public class LoanApprovalE2ETest extends BaseTest {
         // 1. Customer tests live JS EMI calculator and applies for a new PERSONAL loan
         LoansPage customerLoans = new LoginPage(driver())
                 .open()
-                .loginAs("aarav.sharma@neobank.test", "Customer@123")
+                .loginAs("atharva.kulkarni@neobank.test", "Customer@123")
                 .goToLoans();
 
         String calculatedEmi = customerLoans.calculateEmiInUi("12000", "12", "12");
-        Assert.assertEquals(calculatedEmi, "$1066.19", "JS EMI calculator must compute exact reducing-balance EMI");
+        Assert.assertEquals(calculatedEmi, "₹1066.19", "JS EMI calculator must compute exact reducing-balance EMI in INR");
+        Assert.assertEquals(BasePage.parseInrAmount(calculatedEmi), new BigDecimal("1066.19"));
 
         customerLoans.applyForLoan("PERSONAL", "ACC1001", principal.toPlainString(), "10.00", "24",
                 "Automated E2E loan underwriting verification");
         Assert.assertTrue(customerLoans.getSuccessMessage().contains("submitted"));
 
-        String loanNumber = DatabaseHelper.getLatestLoanNumberForApplicant("aarav.sharma@neobank.test");
+        String loanNumber = DatabaseHelper.getLatestLoanNumberForApplicant("atharva.kulkarni@neobank.test");
         Assert.assertNotNull(loanNumber);
         Assert.assertEquals(customerLoans.getLoanStatus(loanNumber), "PENDING");
 

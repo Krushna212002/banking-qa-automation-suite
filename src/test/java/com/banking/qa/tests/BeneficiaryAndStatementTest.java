@@ -30,9 +30,9 @@ public class BeneficiaryAndStatementTest extends BaseTest {
         // 1. Customer adds a new beneficiary
         BeneficiariesPage benPage = new LoginPage(driver())
                 .open()
-                .loginAs("aarav.sharma@neobank.test", "Customer@123")
+                .loginAs("atharva.kulkarni@neobank.test", "Customer@123")
                 .goToBeneficiaries()
-                .addBeneficiary("Divya Menon", benAccount, "NeoBank NA", "NEOB0001010", "Divya QA Payee");
+                .addBeneficiary("Kalyani Oak", benAccount, "HDFC Bank", "HDFC0000148", "Kalyani Mumbai Payee");
 
         Assert.assertTrue(benPage.hasBeneficiaryForAccount(benAccount),
                 "Newly added beneficiary must appear in beneficiaries table");
@@ -50,7 +50,7 @@ public class BeneficiaryAndStatementTest extends BaseTest {
         List<String> lines = Files.readAllLines(csvPath);
         Assert.assertTrue(lines.size() > 1, "Downloaded CSV must contain header and at least one transaction row");
         Assert.assertEquals(lines.get(0),
-                "Reference,Type,FromAccount,ToAccount,Amount,Status,Description,InitiatedBy,CreatedAt");
+                "Reference,Type,FromAccount,ToAccount,Amount (INR),Status,Description,InitiatedBy,CreatedAt");
 
         // 4. Compare every row in CSV against MySQL filtered transactions
         List<Map<String, String>> dbRows = DatabaseHelper.getTransactionsForAccountAndType("ACC1001", "TRANSFER");

@@ -226,7 +226,7 @@ public class BankingService {
 
                 String accountNumber = nextCode(conn, "accounts", "account_number", "ACC", 1001);
                 try (PreparedStatement ps = conn.prepareStatement(
-                        "INSERT INTO accounts (account_number, customer_id, account_type, balance, daily_limit, status, currency) VALUES (?, ?, ?, ?, ?, 'ACTIVE', 'USD')")) {
+                        "INSERT INTO accounts (account_number, customer_id, account_type, balance, daily_limit, status, currency) VALUES (?, ?, ?, ?, ?, 'ACTIVE', 'INR')")) {
                     ps.setString(1, accountNumber);
                     ps.setLong(2, customerId);
                     ps.setString(3, normalizedType);
@@ -241,7 +241,7 @@ public class BankingService {
                 }
 
                 insertAudit(conn, actor.email(), actor.role(), "ACCOUNT_CREATED", accountNumber,
-                        "Created " + normalizedType + " account for " + fullName.trim() + " (" + normalizedEmail + ") with opening balance $" + initialDeposit);
+                        "Created " + normalizedType + " account for " + fullName.trim() + " (" + normalizedEmail + ") with opening balance ₹" + initialDeposit);
 
                 conn.commit();
                 Account created = findAccountByNumber(conn, accountNumber);
@@ -314,12 +314,12 @@ public class BankingService {
                 BigDecimal todayTotal = getTodayOutgoingTotal(conn, src);
                 if (todayTotal.add(amount).compareTo(fromAcc.dailyLimit()) > 0) {
                     conn.rollback();
-                    return OperationResult.fail("Transfer exceeds daily limit of $" + fromAcc.dailyLimit()
-                            + " (used today: $" + todayTotal + ").");
+                    return OperationResult.fail("Transfer exceeds daily limit of ₹" + fromAcc.dailyLimit()
+                            + " (used today: ₹" + todayTotal + ").");
                 }
                 if (fromAcc.balance().compareTo(amount) < 0) {
                     conn.rollback();
-                    return OperationResult.fail("Insufficient balance in " + src + ". Available: $" + fromAcc.balance());
+                    return OperationResult.fail("Insufficient balance in " + src + ". Available: ₹" + fromAcc.balance());
                 }
 
                 String txRef;
@@ -327,7 +327,7 @@ public class BankingService {
                     txRef = insertTransaction(conn, src, dst, "SCHEDULED_TRANSFER", amount,
                             "SCHEDULED", desc, scheduledDate, actor.email());
                     insertAudit(conn, actor.email(), actor.role(), "TRANSFER_SCHEDULED", txRef,
-                            "Scheduled $" + amount + " from " + src + " to " + dst + " for " + scheduledDate);
+                            "Scheduled ₹" + amount + " from " + src + " to " + dst + " for " + scheduledDate);
                 } else {
                     try (PreparedStatement debitPs = conn.prepareStatement(
                             "UPDATE accounts SET balance = balance - ? WHERE account_number = ?")) {
@@ -344,14 +344,14 @@ public class BankingService {
                     txRef = insertTransaction(conn, src, dst, "TRANSFER", amount,
                             "COMPLETED", desc, null, actor.email());
                     insertAudit(conn, actor.email(), actor.role(), "FUND_TRANSFER", txRef,
-                            "Transferred $" + amount + " from " + src + " to " + dst);
+                            "Transferred ₹" + amount + " from " + src + " to " + dst);
                 }
 
                 conn.commit();
                 TransactionRecord record = findTransactionByRef(conn, txRef);
                 String msg = isScheduled
                         ? "Scheduled transfer " + txRef + " queued for " + scheduledDate
-                        : "Transfer " + txRef + " completed: $" + amount + " sent to " + dst;
+                        : "Transfer " + txRef + " completed: ₹" + amount + " sent to " + dst;
                 return OperationResult.ok(msg, record);
             } catch (SQLException e) {
                 conn.rollback();
@@ -579,7 +579,7 @@ public class BankingService {
             return OperationResult.fail("Customers may only request disbursal into their linked account.");
         }
         if (principal == null || principal.compareTo(new BigDecimal("500.00")) < 0 || hasMoreThanTwoDecimals(principal)) {
-            return OperationResult.fail("Loan principal must be at least $500.00 with at most 2 decimal places.");
+            return OperationResult.fail("Loan principal must be at least ₹500.00 with at most 2 decimal places.");
         }
         if (annualInterestRate == null || annualInterestRate.compareTo(BigDecimal.ZERO) <= 0
                 || annualInterestRate.compareTo(new BigDecimal("40.00")) > 0) {
@@ -623,11 +623,11 @@ public class BankingService {
                 }
 
                 insertAudit(conn, actor.email(), actor.role(), "LOAN_APPLIED", loanNumber,
-                        "Applied for " + normalizedType + " loan of $" + principal + " over " + tenureMonths + "m (EMI $" + emi + ")");
+                        "Applied for " + normalizedType + " loan of ₹" + principal + " over " + tenureMonths + "m (EMI ₹" + emi + ")");
                 conn.commit();
 
                 Loan created = findLoanByNumber(conn, loanNumber);
-                return OperationResult.ok("Loan application " + loanNumber + " submitted (EMI $" + emi + "/mo).", created);
+                return OperationResult.ok("Loan application " + loanNumber + " submitted (EMI ₹" + emi + "/mo).", created);
             } catch (SQLException e) {
                 conn.rollback();
                 throw e;
@@ -690,7 +690,7 @@ public class BankingService {
                             "Disbursal for approved loan " + cleanLoanNo, null, actor.email());
 
                     insertAudit(conn, actor.email(), actor.role(), "LOAN_APPROVED", cleanLoanNo,
-                            "Approved loan " + cleanLoanNo + ", credited $" + loan.principalAmount()
+                            "Approved loan " + cleanLoanNo + ", credited ₹" + loan.principalAmount()
                                     + " to " + loan.targetAccountNumber() + " (" + txRef + ")");
                 } else {
                     try (PreparedStatement ps = conn.prepareStatement(
@@ -876,7 +876,7 @@ public class BankingService {
     public String exportTransactionsCsv(User actor, String accountFilter, String typeFilter, String query) {
         PagedResult<TransactionRecord> all = searchTransactions(actor, accountFilter, typeFilter, query, 1, 5000);
         StringBuilder sb = new StringBuilder();
-        sb.append("Reference,Type,FromAccount,ToAccount,Amount,Status,Description,InitiatedBy,CreatedAt\n");
+        sb.append("Reference,Type,FromAccount,ToAccount,Amount (INR),Status,Description,InitiatedBy,CreatedAt\n");
         for (TransactionRecord tx : all.items()) {
             sb.append(csvEscape(tx.txReference())).append(',')
                     .append(csvEscape(tx.txType())).append(',')

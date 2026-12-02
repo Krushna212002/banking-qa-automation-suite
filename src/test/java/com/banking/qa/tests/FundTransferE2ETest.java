@@ -31,7 +31,8 @@ public class FundTransferE2ETest extends BaseTest {
                 .submitTransfer(fromAcct, toAcct, transferAmount.toPlainString(), "E2E atomic wire settlement");
 
         String msg = transferPage.getSuccessMessage();
-        Assert.assertTrue(msg.contains("completed"), "Expected transfer success message, got: " + msg);
+        Assert.assertTrue(msg.contains("completed") && msg.contains("₹"),
+                "Expected INR transfer success message, got: " + msg);
 
         BigDecimal afterFrom = DatabaseHelper.getAccountBalance(fromAcct);
         BigDecimal afterTo = DatabaseHelper.getAccountBalance(toAcct);

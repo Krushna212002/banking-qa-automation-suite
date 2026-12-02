@@ -48,10 +48,11 @@ public final class GeminiTestDataGenerator {
             String model = ConfigManager.getGeminiModel();
             String endpoint = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent";
             String prompt = """
-                    Generate 2 JSON objects in a JSON array for negative boundary-value banking fund transfer QA tests.
-                    Valid active source account is ACC1001 (balance 85000.00, daily_limit 25000.00) and valid active target is ACC1002.
+                    Generate 2 JSON objects in a JSON array for negative boundary-value Indian Rupee (INR) banking fund transfer QA tests.
+                    Customer context: Marathi retail & corporate profiles (e.g., Atharva Kulkarni ACC1001 in Pune, balance INR 85,000.00, daily_limit INR 25,000.00; Snehal Patil ACC1002 in Mumbai; Siddharth Sawant ACC1005 in Thane).
+                    Valid active source account is ACC1005 (balance INR 215,000.00, daily_limit INR 75,000.00) and valid active target is ACC1006 (Madhuri Chitale, Kolhapur).
                     Each object must have keys: caseName, fromAccount, toAccount, amount, expectedErrorFragment.
-                    Only test negative amounts, zero amount, or >2 decimal places so expectedErrorFragment is a short phrase like 'greater than zero' or '2 decimal places'.
+                    Only test negative amounts, zero amount, or >2 decimal places in INR so expectedErrorFragment is a short phrase like 'greater than zero' or '2 decimal places'.
                     Return ONLY raw JSON array.
                     """;
 

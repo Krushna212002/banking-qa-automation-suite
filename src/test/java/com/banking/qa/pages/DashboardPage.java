@@ -1,5 +1,6 @@
 package com.banking.qa.pages;
 
+import java.math.BigDecimal;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 
@@ -24,6 +25,10 @@ public class DashboardPage extends BasePage {
 
     public String getTotalLiquidity() {
         return textOf(KPI_LIQUIDITY);
+    }
+
+    public BigDecimal getTotalLiquidityAmount() {
+        return parseInrAmount(getTotalLiquidity());
     }
 
     public boolean areChartsRendered() {

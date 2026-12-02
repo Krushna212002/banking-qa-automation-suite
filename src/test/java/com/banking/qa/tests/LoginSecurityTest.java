@@ -23,18 +23,22 @@ public class LoginSecurityTest extends BaseTest {
 
         DashboardPage dashboard = loginPage.submitPrefilledLogin();
         Assert.assertEquals(dashboard.getRoleBadge(), "ADMIN");
+        Assert.assertTrue(dashboard.getTotalLiquidity().startsWith("₹"), "Dashboard liquidity KPI must render in INR (₹)");
         Assert.assertTrue(dashboard.areChartsRendered(), "Dashboard liquidity and cashflow charts should be visible");
     }
 
-    @Test(groups = {"smoke", "security"}, description = "Verify Customer login and logout session invalidation")
+    @Test(groups = {"smoke", "security"}, description = "Verify Customer demo fill, login and logout session invalidation")
     @Severity(SeverityLevel.CRITICAL)
     public void testCustomerLoginAndLogout() {
-        DashboardPage dashboard = new LoginPage(driver())
-                .open()
-                .loginAs("aarav.sharma@neobank.test", "Customer@123");
+        LoginPage loginPage = new LoginPage(driver()).open();
+        loginPage.clickDemoCustomerFill();
+        Assert.assertEquals(loginPage.getEmailInputValue(), "atharva.kulkarni@neobank.test");
+
+        DashboardPage dashboard = loginPage.submitPrefilledLogin();
 
         Assert.assertEquals(dashboard.getRoleBadge(), "CUSTOMER");
         Assert.assertTrue(dashboard.getHeading().contains("Personal Wealth"));
+        Assert.assertTrue(dashboard.getTotalLiquidity().startsWith("₹"));
 
         dashboard.logout();
         driver().get(ConfigManager.getBaseUrl() + "/dashboard");

@@ -19,7 +19,7 @@ public class RoleBasedAccessControlTest extends BaseTest {
     public void testCustomerRbacBlockAndAdminFreezeUnfreeze() {
         // 1. Customer must receive 403 access-denied-banner on /audit-logs
         LoginPage loginPage = new LoginPage(driver()).open();
-        loginPage.loginAs("aarav.sharma@neobank.test", "Customer@123");
+        loginPage.loginAs("atharva.kulkarni@neobank.test", "Customer@123");
 
         AuditLogsPage auditLogs = new AuditLogsPage(driver()).openDirect();
         Assert.assertTrue(auditLogs.isAccessDeniedDisplayed(),

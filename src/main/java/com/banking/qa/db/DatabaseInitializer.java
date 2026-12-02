@@ -13,7 +13,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 
 /**
- * Creates normalized MySQL 8 schema tables and seeds deterministic enterprise banking data.
+ * Creates normalized MySQL 8 schema tables and seeds deterministic Marathi enterprise banking data in INR.
  */
 public final class DatabaseInitializer {
 
@@ -23,7 +23,7 @@ public final class DatabaseInitializer {
     }
 
     public static synchronized void initialize() {
-        LOG.info("Initializing NeoBank MySQL schema and seed data...");
+        LOG.info("Initializing NeoBank MySQL schema and Marathi/INR seed data...");
         try (Connection conn = DatabaseConnectionFactory.getConnection()) {
             conn.setAutoCommit(false);
             try {
@@ -97,7 +97,7 @@ public final class DatabaseInitializer {
                         daily_limit DECIMAL(15,2) NOT NULL DEFAULT 100000.00,
                         status ENUM('ACTIVE', 'FROZEN') NOT NULL DEFAULT 'ACTIVE',
                         freeze_reason VARCHAR(255) NULL,
-                        currency VARCHAR(10) NOT NULL DEFAULT 'USD',
+                        currency VARCHAR(10) NOT NULL DEFAULT 'INR',
                         created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
                         updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
                         CONSTRAINT fk_accounts_customer FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE CASCADE,
@@ -187,10 +187,10 @@ public final class DatabaseInitializer {
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """;
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
-            insertUser(ps, "admin@neobank.test", "Bank@123", "Vikramaditya Rao", "ADMIN",
-                    "+1-415-555-0100", "San Francisco", true, true, null);
-            insertUser(ps, "aarav.sharma@neobank.test", "Customer@123", "Aarav Sharma", "CUSTOMER",
-                    "+1-415-555-0142", "Bengaluru", false, true, "ACC1001");
+            insertUser(ps, "admin@neobank.test", "Bank@123", "Rajeshwari Deshmukh", "ADMIN",
+                    "+91-20-6712-4100", "Pune", true, true, null);
+            insertUser(ps, "atharva.kulkarni@neobank.test", "Customer@123", "Atharva Kulkarni", "CUSTOMER",
+                    "+91-20-6712-4142", "Pune", false, true, "ACC1001");
         }
     }
 
@@ -211,25 +211,25 @@ public final class DatabaseInitializer {
 
     private static void seedCustomersAndAccounts(Connection conn) throws SQLException {
         Object[][] records = {
-                {"CUST-1001", "Aarav Sharma", "aarav.sharma@neobank.test", "+1-415-555-0142", "Bengaluru", "VERIFIED", "LOW",
+                {"CUST-1001", "Atharva Kulkarni", "atharva.kulkarni@neobank.test", "+91-20-6712-4142", "Pune", "VERIFIED", "LOW",
                         "ACC1001", "SAVINGS", "85000.00", "25000.00", "ACTIVE", null},
-                {"CUST-1002", "Priya Patel", "priya.patel@neobank.test", "+1-415-555-0143", "Mumbai", "VERIFIED", "LOW",
+                {"CUST-1002", "Snehal Patil", "snehal.patil@neobank.test", "+91-22-4091-1002", "Mumbai", "VERIFIED", "LOW",
                         "ACC1002", "CURRENT", "142500.00", "50000.00", "ACTIVE", null},
-                {"CUST-1003", "Rohan Mehta", "rohan.mehta@neobank.test", "+1-415-555-0144", "New York", "VERIFIED", "LOW",
+                {"CUST-1003", "Omkar Joshi", "omkar.joshi@neobank.test", "+91-253-241-1003", "Nashik", "VERIFIED", "LOW",
                         "ACC1003", "SALARY", "48200.00", "20000.00", "ACTIVE", null},
-                {"CUST-1004", "Ananya Iyer", "ananya.iyer@neobank.test", "+1-415-555-0145", "Chennai", "REVIEW", "MEDIUM",
+                {"CUST-1004", "Pranali Gokhale", "pranali.gokhale@neobank.test", "+91-712-254-1004", "Nagpur", "REVIEW", "MEDIUM",
                         "ACC1004", "SAVINGS", "19500.00", "15000.00", "FROZEN", "Pending enhanced KYC document verification"},
-                {"CUST-1005", "Vikram Nair", "vikram.nair@neobank.test", "+1-415-555-0146", "Austin", "VERIFIED", "LOW",
+                {"CUST-1005", "Siddharth Sawant", "siddharth.sawant@neobank.test", "+91-22-2534-1005", "Thane", "VERIFIED", "LOW",
                         "ACC1005", "CURRENT", "215000.00", "75000.00", "ACTIVE", null},
-                {"CUST-1006", "Meera Krishnan", "meera.krishnan@neobank.test", "+1-415-555-0147", "Seattle", "VERIFIED", "LOW",
+                {"CUST-1006", "Madhuri Chitale", "madhuri.chitale@neobank.test", "+91-231-265-1006", "Kolhapur", "VERIFIED", "LOW",
                         "ACC1006", "SAVINGS", "64300.00", "25000.00", "ACTIVE", null},
-                {"CUST-1007", "Kabir Verma", "kabir.verma@neobank.test", "+1-415-555-0148", "Chicago", "VERIFIED", "LOW",
+                {"CUST-1007", "Rohit Bhosale", "rohit.bhosale@neobank.test", "+91-2162-234-1007", "Satara", "VERIFIED", "LOW",
                         "ACC1007", "SALARY", "52800.00", "20000.00", "ACTIVE", null},
-                {"CUST-1008", "Sneha Kulkarni", "sneha.kulkarni@neobank.test", "+1-415-555-0149", "Pune", "HOLD", "HIGH",
+                {"CUST-1008", "Tejaswini Marathe", "tejaswini.marathe@neobank.test", "+91-233-237-1008", "Sangli", "HOLD", "HIGH",
                         "ACC1008", "CURRENT", "31000.00", "30000.00", "FROZEN", "Unusual cross-border wire velocity alert"},
-                {"CUST-1009", "Arjun Deshmukh", "arjun.deshmukh@neobank.test", "+1-415-555-0150", "Boston", "VERIFIED", "LOW",
+                {"CUST-1009", "Mandar Phadke", "mandar.phadke@neobank.test", "+91-20-2543-1009", "Pune", "VERIFIED", "LOW",
                         "ACC1009", "SAVINGS", "97450.00", "35000.00", "ACTIVE", null},
-                {"CUST-1010", "Divya Menon", "divya.menon@neobank.test", "+1-415-555-0151", "San Jose", "VERIFIED", "LOW",
+                {"CUST-1010", "Kalyani Oak", "kalyani.oak@neobank.test", "+91-22-2640-1010", "Mumbai", "VERIFIED", "LOW",
                         "ACC1010", "CURRENT", "175000.00", "60000.00", "ACTIVE", null}
         };
 
@@ -239,7 +239,7 @@ public final class DatabaseInitializer {
                 """;
         String acctSql = """
                 INSERT INTO accounts (account_number, customer_id, account_type, balance, daily_limit, status, freeze_reason, currency)
-                VALUES (?, ?, ?, ?, ?, ?, ?, 'USD')
+                VALUES (?, ?, ?, ?, ?, ?, ?, 'INR')
                 """;
 
         try (PreparedStatement custPs = conn.prepareStatement(custSql, Statement.RETURN_GENERATED_KEYS);
@@ -276,11 +276,11 @@ public final class DatabaseInitializer {
                 VALUES (?, ?, ?, ?, ?, ?, ?)
                 """;
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
-            insertBeneficiary(ps, "aarav.sharma@neobank.test", "Priya Patel", "ACC1002", "NeoBank NA", "NEOB0001002", "Priya Ops", true);
-            insertBeneficiary(ps, "aarav.sharma@neobank.test", "Rohan Mehta", "ACC1003", "NeoBank NA", "NEOB0001003", "Rohan Salary", true);
-            insertBeneficiary(ps, "aarav.sharma@neobank.test", "Vikram Nair", "ACC1005", "NeoBank NA", "NEOB0001005", "Vikram Treasury", true);
-            insertBeneficiary(ps, "admin@neobank.test", "Aarav Sharma", "ACC1001", "NeoBank NA", "NEOB0001001", "Retail Demo", true);
-            insertBeneficiary(ps, "admin@neobank.test", "Priya Patel", "ACC1002", "NeoBank NA", "NEOB0001002", "Priya Corp", true);
+            insertBeneficiary(ps, "atharva.kulkarni@neobank.test", "Snehal Patil", "ACC1002", "HDFC Bank", "HDFC0000148", "Snehal Ops", true);
+            insertBeneficiary(ps, "atharva.kulkarni@neobank.test", "Suhasini Kale", "ACC1003", "State Bank of India", "SBIN0000454", "Suhasini Nashik", true);
+            insertBeneficiary(ps, "atharva.kulkarni@neobank.test", "Nikhil Tendulkar", "ACC1005", "ICICI Bank", "ICIC0000005", "Nikhil Treasury", true);
+            insertBeneficiary(ps, "admin@neobank.test", "Atharva Kulkarni", "ACC1001", "HDFC Bank", "HDFC0000148", "Retail Demo", true);
+            insertBeneficiary(ps, "admin@neobank.test", "Snehal Patil", "ACC1002", "State Bank of India", "SBIN0000454", "Snehal Corp", true);
         }
     }
 
@@ -305,16 +305,16 @@ public final class DatabaseInitializer {
             BigDecimal p1 = new BigDecimal("15000.00");
             BigDecimal r1 = new BigDecimal("10.50");
             int t1 = 24;
-            insertLoan(ps, "LN-1001", "aarav.sharma@neobank.test", "ACC1001", "PERSONAL",
+            insertLoan(ps, "LN-1001", "atharva.kulkarni@neobank.test", "ACC1001", "PERSONAL",
                     p1, r1, t1, calculateMonthlyEmi(p1, r1, t1),
-                    "Home office workstation and solar backup upgrade", "PENDING", null, null);
+                    "Home office workstation and solar backup upgrade in Pune", "PENDING", null, null);
 
             BigDecimal p2 = new BigDecimal("120000.00");
             BigDecimal r2 = new BigDecimal("8.25");
             int t2 = 120;
-            insertLoan(ps, "LN-1002", "aarav.sharma@neobank.test", "ACC1001", "HOME",
+            insertLoan(ps, "LN-1002", "atharva.kulkarni@neobank.test", "ACC1001", "HOME",
                     p2, r2, t2, calculateMonthlyEmi(p2, r2, t2),
-                    "Residential property bridge financing", "APPROVED", "admin@neobank.test",
+                    "Kothrud residential property bridge financing", "APPROVED", "admin@neobank.test",
                     "Verified income coverage and prime credit tier");
         }
     }
@@ -345,21 +345,21 @@ public final class DatabaseInitializer {
                 """;
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             insertTx(ps, "TXN-2026-0001", null, "ACC1001", "DEPOSIT", "50000.00", "COMPLETED",
-                    "Initial wealth account funding", null, "aarav.sharma@neobank.test");
+                    "Initial wealth account funding", null, "atharva.kulkarni@neobank.test");
             insertTx(ps, "TXN-2026-0002", null, "ACC1001", "LOAN_DISBURSAL", "120000.00", "COMPLETED",
                     "Disbursal for approved loan LN-1002", null, "admin@neobank.test");
             insertTx(ps, "TXN-2026-0003", "ACC1001", "ACC1002", "TRANSFER", "4500.00", "COMPLETED",
-                    "Q4 consulting retainer settlement", null, "aarav.sharma@neobank.test");
+                    "Q4 consulting retainer settlement", null, "atharva.kulkarni@neobank.test");
             insertTx(ps, "TXN-2026-0004", "ACC1002", "ACC1005", "TRANSFER", "12500.00", "COMPLETED",
-                    "Treasury liquidity sweep", null, "admin@neobank.test");
+                    "Mumbai-Thane treasury liquidity sweep", null, "admin@neobank.test");
             insertTx(ps, "TXN-2026-0005", "ACC1005", "ACC1003", "TRANSFER", "6200.00", "COMPLETED",
-                    "Payroll disbursement batch #44", null, "admin@neobank.test");
+                    "Nashik payroll disbursement batch #44", null, "admin@neobank.test");
             insertTx(ps, "TXN-2026-0006", "ACC1001", null, "WITHDRAWAL", "1200.00", "COMPLETED",
-                    "ATM international card withdrawal", null, "aarav.sharma@neobank.test");
+                    "ATM card cash withdrawal Pune FC Road", null, "atharva.kulkarni@neobank.test");
             insertTx(ps, "TXN-2026-0007", null, "ACC1009", "DEPOSIT", "25000.00", "COMPLETED",
                     "Quarterly dividend reinvestment", null, "admin@neobank.test");
             insertTx(ps, "TXN-2026-0008", "ACC1010", "ACC1006", "TRANSFER", "8400.00", "COMPLETED",
-                    "Vendor invoice settlement INV-892", null, "admin@neobank.test");
+                    "Kolhapur vendor invoice settlement INV-892", null, "admin@neobank.test");
         }
     }
 
@@ -389,15 +389,15 @@ public final class DatabaseInitializer {
                 """;
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             insertAudit(ps, "system@neobank.test", "ADMIN", "SYSTEM_BOOT", "banking_qa",
-                    "Core banking ledger initialized with deterministic enterprise seed dataset", "127.0.0.1");
+                    "Core banking ledger initialized with deterministic Marathi/INR enterprise seed dataset", "127.0.0.1");
             insertAudit(ps, "admin@neobank.test", "ADMIN", "ACCOUNT_FROZEN", "ACC1004",
-                    "Frozen pending enhanced KYC document verification", "10.20.1.14");
+                    "Frozen pending enhanced KYC document verification (Nagpur branch)", "10.20.1.14");
             insertAudit(ps, "admin@neobank.test", "ADMIN", "ACCOUNT_FROZEN", "ACC1008",
-                    "Frozen due to unusual cross-border wire velocity alert", "10.20.1.14");
+                    "Frozen due to unusual cross-border wire velocity alert (Sangli branch)", "10.20.1.14");
             insertAudit(ps, "admin@neobank.test", "ADMIN", "LOAN_APPROVED", "LN-1002",
-                    "Approved HOME loan LN-1002 ($120,000.00) and credited ACC1001", "10.20.1.14");
-            insertAudit(ps, "aarav.sharma@neobank.test", "CUSTOMER", "LOAN_APPLIED", "LN-1001",
-                    "Submitted PERSONAL loan application for $15,000.00 over 24 months", "192.168.1.40");
+                    "Approved HOME loan LN-1002 (INR 1,20,000.00) and credited ACC1001", "10.20.1.14");
+            insertAudit(ps, "atharva.kulkarni@neobank.test", "CUSTOMER", "LOAN_APPLIED", "LN-1001",
+                    "Submitted PERSONAL loan application for INR 15,000.00 over 24 months", "192.168.1.40");
         }
     }
 

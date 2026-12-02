@@ -1,6 +1,7 @@
 package com.banking.qa.pages;
 
 import com.banking.qa.config.ConfigManager;
+import java.math.BigDecimal;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 
@@ -41,6 +42,10 @@ public class LoansPage extends BasePage {
         type(EMI_RATE, rate);
         type(EMI_TENURE, tenure);
         return textOf(EMI_RESULT);
+    }
+
+    public BigDecimal calculateEmiAmountInUi(String principal, String rate, String tenure) {
+        return parseInrAmount(calculateEmiInUi(principal, rate, tenure));
     }
 
     public LoansPage applyForLoan(String type, String targetAccount, String principal,

@@ -554,7 +554,7 @@ public class BankingPortalServer {
 
     private void sendHtml(HttpExchange ex, int statusCode, String html) throws IOException {
         byte[] bytes = html.getBytes(StandardCharsets.UTF_8);
-        ex.getResponseHeaders().set("Content-Type", "text/html; charset=utf-8");
+        ex.getResponseHeaders().set("Content-Type", "text/html; charset=UTF-8");
         ex.getResponseHeaders().set("Cache-Control", "no-store");
         ex.sendResponseHeaders(statusCode, bytes.length);
         try (OutputStream os = ex.getResponseBody()) {

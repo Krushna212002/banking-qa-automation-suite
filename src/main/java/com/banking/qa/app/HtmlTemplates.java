@@ -3,11 +3,10 @@ package com.banking.qa.app;
 import com.banking.qa.model.BankingModels.*;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.text.NumberFormat;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -366,7 +365,7 @@ public final class HtmlTemplates {
                                     <button type="button" class="btn btn-secondary btn-sm" data-testid="demo-admin-btn"
                                             onclick="fillCreds('admin@neobank.test','Bank@123')">Admin Demo</button>
                                     <button type="button" class="btn btn-secondary btn-sm" data-testid="demo-customer-btn"
-                                            onclick="fillCreds('aarav.sharma@neobank.test','Customer@123')">Customer Demo</button>
+                                            onclick="fillCreds('atharva.kulkarni@neobank.test','Customer@123')">Customer Demo</button>
                                 </div>
                             </div>
                         </div>
@@ -432,7 +431,7 @@ public final class HtmlTemplates {
 
                 <div class="kpi-grid">
                     <div class="card">
-                        <div class="kpi-label">Total Liquidity</div>
+                        <div class="kpi-label">Total Liquidity (INR)</div>
                         <div class="kpi-value" style="color:var(--accent-cyan);" data-testid="kpi-total-liquidity">{{TOTAL_LIQ}}</div>
                         <div class="kpi-sub">Across {{TOTAL_ACCTS}} ledger account(s)</div>
                     </div>
@@ -447,7 +446,7 @@ public final class HtmlTemplates {
                         <div class="kpi-sub">Approved Book: {{LOAN_BOOK}}</div>
                     </div>
                     <div class="card">
-                        <div class="kpi-label">Ledger Volume</div>
+                        <div class="kpi-label">Ledger Volume (INR)</div>
                         <div class="kpi-value" data-testid="kpi-tx-volume">{{TX_VOL}}</div>
                         <div class="kpi-sub">{{TX_CNT}} recorded ledger entries</div>
                     </div>
@@ -456,10 +455,10 @@ public final class HtmlTemplates {
                 <div class="grid-2">
                     <div class="card">
                         <div class="card-header">
-                            <span class="card-title">Cashflow Velocity Trend (6-Month Index)</span>
-                            <span class="badge badge-info">Live Ledger Telemetry</span>
+                            <span class="card-title">Cashflow Velocity Trend (₹ Lakhs · 6-Month Index)</span>
+                            <span class="badge badge-info">Live INR Telemetry</span>
                         </div>
-                        <svg viewBox="0 0 600 200" style="width:100%;height:200px;" data-testid="cashflow-chart" role="img" aria-label="Cashflow Velocity Trend">
+                        <svg viewBox="0 0 600 200" style="width:100%;height:200px;" data-testid="cashflow-chart" role="img" aria-label="Cashflow Velocity Trend in INR">
                             <defs>
                                 <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
                                     <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.38"/>
@@ -470,12 +469,18 @@ public final class HtmlTemplates {
                             <line x1="40" y1="80" x2="580" y2="80" stroke="#1e293b" stroke-dasharray="4"/>
                             <line x1="40" y1="130" x2="580" y2="130" stroke="#1e293b" stroke-dasharray="4"/>
                             <line x1="40" y1="170" x2="580" y2="170" stroke="#334155"/>
+                            <text x="6" y="34" fill="#64748b" font-size="10">₹9L</text>
+                            <text x="6" y="84" fill="#64748b" font-size="10">₹6L</text>
+                            <text x="6" y="134" fill="#64748b" font-size="10">₹3L</text>
                             <path d="M 50 140 L 150 115 L 250 124 L 350 75 L 450 62 L 560 36 L 560 170 L 50 170 Z" fill="url(#areaGrad)"/>
                             <polyline fill="none" stroke="#38bdf8" stroke-width="3" points="50,140 150,115 250,124 350,75 450,62 560,36"/>
                             <polyline fill="none" stroke="#10b981" stroke-width="2.5" stroke-dasharray="5,4" points="50,152 150,136 250,118 350,98 450,86 560,64"/>
-                            <circle cx="50" cy="140" r="4" fill="#38bdf8"/><circle cx="150" cy="115" r="4" fill="#38bdf8"/>
-                            <circle cx="250" cy="124" r="4" fill="#38bdf8"/><circle cx="350" cy="75" r="4" fill="#38bdf8"/>
-                            <circle cx="450" cy="62" r="4" fill="#38bdf8"/><circle cx="560" cy="36" r="4" fill="#38bdf8"/>
+                            <circle cx="50" cy="140" r="4" fill="#38bdf8"><title>Jul: ₹2.1L</title></circle>
+                            <circle cx="150" cy="115" r="4" fill="#38bdf8"><title>Aug: ₹3.8L</title></circle>
+                            <circle cx="250" cy="124" r="4" fill="#38bdf8"><title>Sep: ₹3.2L</title></circle>
+                            <circle cx="350" cy="75" r="4" fill="#38bdf8"><title>Oct: ₹6.4L</title></circle>
+                            <circle cx="450" cy="62" r="4" fill="#38bdf8"><title>Nov: ₹7.1L</title></circle>
+                            <circle cx="560" cy="36" r="4" fill="#38bdf8"><title>Dec: ₹8.8L</title></circle>
                             <text x="45" y="190" fill="#64748b" font-size="11">Jul</text>
                             <text x="145" y="190" fill="#64748b" font-size="11">Aug</text>
                             <text x="245" y="190" fill="#64748b" font-size="11">Sep</text>
@@ -486,7 +491,7 @@ public final class HtmlTemplates {
                     </div>
                     <div class="card">
                         <div class="card-header">
-                            <span class="card-title">Liquidity Mix by Account Type</span>
+                            <span class="card-title">Liquidity Mix by Account Type (INR)</span>
                         </div>
                         <canvas id="liquidityCanvas" width="340" height="190" style="width:100%;max-height:190px;" data-testid="liquidity-chart"></canvas>
                         <div style="display:flex;justify-content:space-around;font-size:12px;color:var(--text-secondary);margin-top:6px;">
@@ -506,7 +511,7 @@ public final class HtmlTemplates {
                         <div class="table-wrap">
                             <table data-testid="accounts-overview-table">
                                 <thead>
-                                    <tr><th>Account #</th><th>Holder</th><th>Type</th><th>Balance</th><th>Status</th></tr>
+                                    <tr><th>Account #</th><th>Holder</th><th>Type</th><th>Balance (INR)</th><th>Status</th></tr>
                                 </thead>
                                 <tbody>{{ACCT_ROWS}}</tbody>
                             </table>
@@ -628,7 +633,7 @@ public final class HtmlTemplates {
                         <table data-testid="accounts-table">
                             <thead>
                                 <tr>
-                                    <th>Account #</th><th>Customer</th><th>Type</th><th>Balance</th><th>Daily Limit</th><th>Status</th>
+                                    <th>Account #</th><th>Customer</th><th>Type</th><th>Balance (INR)</th><th>Daily Limit (INR)</th><th>Status</th>
                                     {{ACTION_TH}}
                                 </tr>
                             </thead>
@@ -707,19 +712,19 @@ public final class HtmlTemplates {
                         <div class="form-grid">
                             <div class="form-group">
                                 <label>Full Name</label>
-                                <input type="text" name="fullName" required placeholder="e.g. Kavya Reddy" data-testid="create-full-name">
+                                <input type="text" name="fullName" required placeholder="e.g. Gauri Deshpande" data-testid="create-full-name">
                             </div>
                             <div class="form-group">
                                 <label>Email Address</label>
-                                <input type="email" name="email" required placeholder="kavya.reddy@example.com" data-testid="create-email">
+                                <input type="email" name="email" required placeholder="gauri.deshpande@neobank.test" data-testid="create-email">
                             </div>
                             <div class="form-group">
                                 <label>Phone Number</label>
-                                <input type="text" name="phone" required placeholder="+1-415-555-0199" data-testid="create-phone">
+                                <input type="text" name="phone" required placeholder="+91-20-2543-0199" data-testid="create-phone">
                             </div>
                             <div class="form-group">
-                                <label>City</label>
-                                <input type="text" name="city" required placeholder="Hyderabad" data-testid="create-city">
+                                <label>City (Maharashtra)</label>
+                                <input type="text" name="city" required placeholder="Pune" data-testid="create-city">
                             </div>
                             <div class="form-group">
                                 <label>Account Type</label>
@@ -730,11 +735,11 @@ public final class HtmlTemplates {
                                 </select>
                             </div>
                             <div class="form-group">
-                                <label>Opening Deposit ($)</label>
+                                <label>Opening Deposit (₹ INR)</label>
                                 <input type="number" step="0.01" name="initialDeposit" required value="5000.00" data-testid="create-initial-deposit">
                             </div>
                             <div class="form-group">
-                                <label>Daily Transfer Limit ($)</label>
+                                <label>Daily Transfer Limit (₹ INR)</label>
                                 <input type="number" step="0.01" name="dailyLimit" required value="25000.00" data-testid="create-daily-limit">
                             </div>
                         </div>
@@ -790,7 +795,7 @@ public final class HtmlTemplates {
                         <form method="post" action="/beneficiaries/add">
                             <div class="form-group">
                                 <label>Beneficiary Full Name</label>
-                                <input type="text" name="beneficiaryName" required placeholder="e.g. Meera Krishnan" data-testid="ben-name-input">
+                                <input type="text" name="beneficiaryName" required placeholder="e.g. Suhasini Kale" data-testid="ben-name-input">
                             </div>
                             <div class="form-group">
                                 <label>Account Number</label>
@@ -798,15 +803,15 @@ public final class HtmlTemplates {
                             </div>
                             <div class="form-group">
                                 <label>Bank Name</label>
-                                <input type="text" name="bankName" required value="NeoBank NA" data-testid="ben-bank-input">
+                                <input type="text" name="bankName" required value="HDFC Bank" data-testid="ben-bank-input">
                             </div>
                             <div class="form-group">
-                                <label>IFSC / Routing Code</label>
-                                <input type="text" name="routingCode" required placeholder="NEOB0001006" data-testid="ben-routing-input">
+                                <label>IFSC Code</label>
+                                <input type="text" name="routingCode" required placeholder="HDFC0000148" data-testid="ben-routing-input">
                             </div>
                             <div class="form-group">
                                 <label>Nickname</label>
-                                <input type="text" name="nickname" placeholder="Vendor / Family" data-testid="ben-nickname-input">
+                                <input type="text" name="nickname" placeholder="Pune Vendor / Family" data-testid="ben-nickname-input">
                             </div>
                             <button type="submit" class="btn btn-primary" style="width:100%;" data-testid="ben-add-submit">Save Beneficiary</button>
                         </form>
@@ -858,7 +863,7 @@ public final class HtmlTemplates {
                                     <input type="text" name="toAccount" id="toAccountInput" required placeholder="ACC1002" data-testid="transfer-to-account">
                                 </div>
                                 <div class="form-group">
-                                    <label>Transfer Amount ($)</label>
+                                    <label>Transfer Amount (₹ INR)</label>
                                     <input type="text" name="amount" id="amountInput" required placeholder="1500.00" oninput="updatePreview()" data-testid="transfer-amount">
                                 </div>
                                 <div class="form-group">
@@ -874,7 +879,7 @@ public final class HtmlTemplates {
                         </form>
                     </div>
                     <div class="card">
-                        <div class="card-header"><span class="card-title">Pre-Flight Limit &amp; Fee Preview</span></div>
+                        <div class="card-header"><span class="card-title">Pre-Flight Limit &amp; Fee Preview (INR)</span></div>
                         <div data-testid="transfer-limit-preview" style="display:flex;flex-direction:column;gap:12px;">
                             <div class="activity-item">
                                 <span>Available Balance</span>
@@ -886,11 +891,11 @@ public final class HtmlTemplates {
                             </div>
                             <div class="activity-item">
                                 <span>Platform Wire Fee</span>
-                                <span class="mono" style="color:var(--accent-emerald);">$0.00</span>
+                                <span class="mono" style="color:var(--accent-emerald);">₹0.00 (INR)</span>
                             </div>
                             <div class="activity-item">
                                 <span>Settlement Rail</span>
-                                <span class="badge badge-active">Atomic Row-Locked</span>
+                                <span class="badge badge-active">Atomic Row-Locked NEFT/IMPS</span>
                             </div>
                         </div>
                     </div>
@@ -904,8 +909,8 @@ public final class HtmlTemplates {
                         const sel = document.getElementById('fromAccountSelect');
                         if (!sel || !sel.selectedOptions.length) return;
                         const opt = sel.selectedOptions[0];
-                        document.getElementById('previewBalance').textContent = '$' + Number(opt.dataset.balance || 0).toLocaleString(undefined, {minimumFractionDigits:2});
-                        document.getElementById('previewLimit').textContent = '$' + Number(opt.dataset.limit || 0).toLocaleString(undefined, {minimumFractionDigits:2});
+                        document.getElementById('previewBalance').textContent = '₹' + Number(opt.dataset.balance || 0).toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2});
+                        document.getElementById('previewLimit').textContent = '₹' + Number(opt.dataset.limit || 0).toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2});
                     }
                     updatePreview();
                 </script>
@@ -965,10 +970,10 @@ public final class HtmlTemplates {
                 {{ALERTS}}
                 <div class="grid-equal">
                     <div class="card">
-                        <div class="card-header"><span class="card-title">Interactive Reducing-Balance EMI Calculator</span></div>
+                        <div class="card-header"><span class="card-title">Interactive Reducing-Balance EMI Calculator (INR)</span></div>
                         <div class="form-grid">
                             <div class="form-group">
-                                <label>Principal ($)</label>
+                                <label>Principal (₹ INR)</label>
                                 <input type="number" id="calcPrincipal" value="25000" oninput="recalcEmi()" data-testid="emi-calc-principal">
                             </div>
                             <div class="form-group">
@@ -981,8 +986,8 @@ public final class HtmlTemplates {
                             </div>
                         </div>
                         <div style="margin-top:8px;padding:14px;border-radius:10px;background:var(--bg-elevated);display:flex;justify-content:space-between;align-items:center;">
-                            <span style="color:var(--text-secondary);">Estimated Monthly EMI</span>
-                            <span class="mono" style="font-size:22px;font-weight:700;color:var(--accent-cyan);" id="calcResult" data-testid="emi-calc-result">$800.82</span>
+                            <span style="color:var(--text-secondary);">Estimated Monthly EMI (INR)</span>
+                            <span class="mono" style="font-size:22px;font-weight:700;color:var(--accent-cyan);" id="calcResult" data-testid="emi-calc-result">₹800.82</span>
                         </div>
                     </div>
 
@@ -1003,7 +1008,7 @@ public final class HtmlTemplates {
                                     <select name="targetAccount" data-testid="loan-target-account">{{ACCT_OPTS}}</select>
                                 </div>
                                 <div class="form-group">
-                                    <label>Principal Amount ($)</label>
+                                    <label>Principal Amount (₹ INR)</label>
                                     <input type="number" step="0.01" name="principal" required value="10000.00" data-testid="loan-principal-input">
                                 </div>
                                 <div class="form-group">
@@ -1025,13 +1030,13 @@ public final class HtmlTemplates {
                 </div>
 
                 <div class="card">
-                    <div class="card-header"><span class="card-title">Loan Origination &amp; Underwriting Queue</span></div>
+                    <div class="card-header"><span class="card-title">Loan Origination &amp; Underwriting Queue (INR)</span></div>
                     <div class="table-wrap">
                         <table data-testid="loans-table">
                             <thead>
                                 <tr>
-                                    <th>Loan #</th><th>Product</th><th>Disbursal Acct</th><th>Principal</th>
-                                    <th>Rate / Tenure</th><th>Monthly EMI</th><th>Status</th>{{UNDERWRITING_TH}}
+                                    <th>Loan #</th><th>Product</th><th>Disbursal Acct</th><th>Principal (INR)</th>
+                                    <th>Rate / Tenure</th><th>Monthly EMI (INR)</th><th>Status</th>{{UNDERWRITING_TH}}
                                 </tr>
                             </thead>
                             <tbody>{{ROWS}}</tbody>
@@ -1051,7 +1056,7 @@ public final class HtmlTemplates {
                             const f = Math.pow(1 + r, n);
                             emi = (p * r * f) / (f - 1);
                         }
-                        document.getElementById('calcResult').textContent = '$' + emi.toFixed(2);
+                        document.getElementById('calcResult').textContent = '₹' + emi.toFixed(2);
                     }
                     recalcEmi();
                 </script>
@@ -1111,7 +1116,7 @@ public final class HtmlTemplates {
                     <div class="table-wrap">
                         <table data-testid="transactions-table">
                             <thead>
-                                <tr><th>Reference</th><th>Type</th><th>From</th><th>To</th><th>Amount</th><th>Status</th><th>Description</th><th>Initiated By</th></tr>
+                                <tr><th>Reference</th><th>Type</th><th>From</th><th>To</th><th>Amount (INR)</th><th>Status</th><th>Description</th><th>Initiated By</th></tr>
                             </thead>
                             <tbody>{{ROWS}}</tbody>
                         </table>
@@ -1389,10 +1394,31 @@ public final class HtmlTemplates {
 
     private static String money(BigDecimal amount) {
         if (amount == null) {
-            return "$0.00";
+            return "₹0.00";
         }
-        NumberFormat nf = NumberFormat.getCurrencyInstance(Locale.US);
-        return nf.format(amount);
+        BigDecimal scaled = amount.setScale(2, RoundingMode.HALF_UP);
+        boolean negative = scaled.signum() < 0;
+        String plain = scaled.abs().toPlainString();
+        int dotIdx = plain.indexOf('.');
+        String intPart = plain.substring(0, dotIdx);
+        String decPart = plain.substring(dotIdx);
+
+        String formattedInt;
+        if (intPart.length() <= 3) {
+            formattedInt = intPart;
+        } else {
+            String lastThree = intPart.substring(intPart.length() - 3);
+            String remaining = intPart.substring(0, intPart.length() - 3);
+            StringBuilder sb = new StringBuilder();
+            for (int i = remaining.length() - 1, count = 0; i >= 0; i--, count++) {
+                if (count > 0 && count % 2 == 0) {
+                    sb.append(',');
+                }
+                sb.append(remaining.charAt(i));
+            }
+            formattedInt = sb.reverse().append(',').append(lastThree).toString();
+        }
+        return (negative ? "-₹" : "₹") + formattedInt + decPart;
     }
 
     private static String selected(String current, String value) {

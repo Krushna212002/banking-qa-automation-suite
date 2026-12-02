@@ -8,6 +8,7 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.Select;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
+import java.math.BigDecimal;
 import java.time.Duration;
 
 /**
@@ -61,6 +62,17 @@ public abstract class BasePage {
 
     public String getToastMessage() {
         return textOf(By.cssSelector("[data-testid='toast-banner']"));
+    }
+
+    public static BigDecimal parseInrAmount(String formatted) {
+        if (formatted == null || formatted.isBlank()) {
+            throw new IllegalArgumentException("Cannot parse blank INR amount");
+        }
+        String cleaned = formatted.replace("₹", "")
+                .replace("INR", "")
+                .replace(",", "")
+                .trim();
+        return new BigDecimal(cleaned);
     }
 
     public LoginPage logout() {
