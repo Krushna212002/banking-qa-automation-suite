@@ -1,1 +1,0 @@
-Matched tx_reference=TXN-FD833DB2, amount=8000.00
