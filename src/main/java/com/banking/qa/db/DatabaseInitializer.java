@@ -216,7 +216,7 @@ public final class DatabaseInitializer {
                 {"CUST-1002", "Snehal Patil", "snehal.patil@neobank.test", "+91-22-4091-1002", "Mumbai", "VERIFIED", "LOW",
                         "ACC1002", "CURRENT", "142500.00", "50000.00", "ACTIVE", null},
                 {"CUST-1003", "Omkar Joshi", "omkar.joshi@neobank.test", "+91-253-241-1003", "Nashik", "VERIFIED", "LOW",
-                        "ACC1003", "SALARY", "48200.00", "20000.00", "ACTIVE", null},
+                        "ACC1003", "SALARY", "15000.00", "50000.00", "ACTIVE", null},
                 {"CUST-1004", "Pranali Gokhale", "pranali.gokhale@neobank.test", "+91-712-254-1004", "Nagpur", "REVIEW", "MEDIUM",
                         "ACC1004", "SAVINGS", "19500.00", "15000.00", "FROZEN", "Pending enhanced KYC document verification"},
                 {"CUST-1005", "Siddharth Sawant", "siddharth.sawant@neobank.test", "+91-22-2534-1005", "Thane", "VERIFIED", "LOW",

@@ -92,32 +92,32 @@ public abstract class BasePage {
 
     public AccountsPage goToAccounts() {
         click(By.cssSelector("[data-testid='nav-accounts']"));
-        return new AccountsPage(driver);
+        return new AccountsPage(driver).waitLoaded();
     }
 
     public CreateAccountPage goToCreateAccount() {
         click(By.cssSelector("[data-testid='nav-create-account']"));
-        return new CreateAccountPage(driver);
+        return new CreateAccountPage(driver).waitLoaded();
     }
 
     public BeneficiariesPage goToBeneficiaries() {
         click(By.cssSelector("[data-testid='nav-beneficiaries']"));
-        return new BeneficiariesPage(driver);
+        return new BeneficiariesPage(driver).waitLoaded();
     }
 
     public TransferPage goToTransfer() {
         click(By.cssSelector("[data-testid='nav-transfer']"));
-        return new TransferPage(driver);
+        return new TransferPage(driver).waitLoaded();
     }
 
     public LoansPage goToLoans() {
         click(By.cssSelector("[data-testid='nav-loans']"));
-        return new LoansPage(driver);
+        return new LoansPage(driver).waitLoaded();
     }
 
     public TransactionsPage goToTransactions() {
         click(By.cssSelector("[data-testid='nav-transactions']"));
-        return new TransactionsPage(driver);
+        return new TransactionsPage(driver).waitLoaded();
     }
 
     public AuditLogsPage goToAuditLogs() {
@@ -127,6 +127,6 @@ public abstract class BasePage {
 
     public ProfilePage goToProfile() {
         click(By.cssSelector("[data-testid='nav-profile']"));
-        return new ProfilePage(driver);
+        return new ProfilePage(driver).waitLoaded();
     }
 }

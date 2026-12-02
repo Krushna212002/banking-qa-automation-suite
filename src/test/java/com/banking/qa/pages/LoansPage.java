@@ -28,13 +28,16 @@ public class LoansPage extends BasePage {
 
     public LoansPage(WebDriver driver) {
         super(driver);
+    }
+
+    public LoansPage waitLoaded() {
         waitVisible(LOANS_TABLE);
+        return this;
     }
 
     public LoansPage open() {
         driver.get(ConfigManager.getBaseUrl() + "/loans");
-        waitVisible(LOANS_TABLE);
-        return this;
+        return waitLoaded();
     }
 
     public String calculateEmiInUi(String principal, String rate, String tenure) {

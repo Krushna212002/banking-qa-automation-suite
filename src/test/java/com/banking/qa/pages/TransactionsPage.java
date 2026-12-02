@@ -22,13 +22,16 @@ public class TransactionsPage extends BasePage {
 
     public TransactionsPage(WebDriver driver) {
         super(driver);
+    }
+
+    public TransactionsPage waitLoaded() {
         waitVisible(TABLE);
+        return this;
     }
 
     public TransactionsPage open() {
         driver.get(ConfigManager.getBaseUrl() + "/transactions");
-        waitVisible(TABLE);
-        return this;
+        return waitLoaded();
     }
 
     public TransactionsPage filter(String query, String accountNumber, String txType) {

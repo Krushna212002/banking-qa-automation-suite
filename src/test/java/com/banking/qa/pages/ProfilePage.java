@@ -19,13 +19,16 @@ public class ProfilePage extends BasePage {
 
     public ProfilePage(WebDriver driver) {
         super(driver);
+    }
+
+    public ProfilePage waitLoaded() {
         waitVisible(FULL_NAME);
+        return this;
     }
 
     public ProfilePage open() {
         driver.get(ConfigManager.getBaseUrl() + "/profile");
-        waitVisible(FULL_NAME);
-        return this;
+        return waitLoaded();
     }
 
     public ProfilePage updatePreferences(String phone, String city, boolean enable2Fa, boolean enableAlerts) {

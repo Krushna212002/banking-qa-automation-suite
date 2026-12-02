@@ -19,13 +19,16 @@ public class BeneficiariesPage extends BasePage {
 
     public BeneficiariesPage(WebDriver driver) {
         super(driver);
+    }
+
+    public BeneficiariesPage waitLoaded() {
         waitVisible(TABLE);
+        return this;
     }
 
     public BeneficiariesPage open() {
         driver.get(ConfigManager.getBaseUrl() + "/beneficiaries");
-        waitVisible(TABLE);
-        return this;
+        return waitLoaded();
     }
 
     public BeneficiariesPage addBeneficiary(String name, String accountNumber, String bankName,

@@ -22,17 +22,21 @@ public class CreateAccountPage extends BasePage {
 
     public CreateAccountPage(WebDriver driver) {
         super(driver);
-        waitVisible(FULL_NAME);
     }
 
-    public CreateAccountPage open() {
-        driver.get(ConfigManager.getBaseUrl() + "/create-account");
+    public CreateAccountPage waitLoaded() {
         waitVisible(FULL_NAME);
         return this;
     }
 
+    public CreateAccountPage open() {
+        driver.get(ConfigManager.getBaseUrl() + "/create-account");
+        return waitLoaded();
+    }
+
     public CreateAccountPage fillAndSubmit(String fullName, String email, String phone, String city,
                                            String accountType, String initialDeposit, String dailyLimit) {
+        waitLoaded();
         type(FULL_NAME, fullName);
         type(EMAIL, email);
         type(PHONE, phone);
@@ -41,6 +45,7 @@ public class CreateAccountPage extends BasePage {
         type(DEPOSIT, initialDeposit);
         type(DAILY_LIMIT, dailyLimit);
         click(SUBMIT);
+        wait.until(d -> isPresent(SUCCESS_BANNER) || isPresent(ERROR_BANNER));
         return this;
     }
 

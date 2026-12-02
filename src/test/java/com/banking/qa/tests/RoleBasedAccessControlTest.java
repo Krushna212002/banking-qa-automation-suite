@@ -33,11 +33,13 @@ public class RoleBasedAccessControlTest extends BaseTest {
                 .search("ACC1007", "ALL");
 
         accountsPage.toggleAccountStatusWithModal("ACC1007", "Automated QA compliance hold");
+        accountsPage.search("ACC1007", "ALL");
         Assert.assertTrue(accountsPage.getAccountStatus("ACC1007").contains("FROZEN"));
         Assert.assertEquals(DatabaseHelper.getAccountStatus("ACC1007"), "FROZEN");
         Assert.assertTrue(DatabaseHelper.hasAuditLog("ACCOUNT_FROZEN", "ACC1007"));
 
         accountsPage.toggleAccountStatusWithModal("ACC1007", "QA compliance review cleared");
+        accountsPage.search("ACC1007", "ALL");
         Assert.assertTrue(accountsPage.getAccountStatus("ACC1007").contains("ACTIVE"));
         Assert.assertEquals(DatabaseHelper.getAccountStatus("ACC1007"), "ACTIVE");
         Assert.assertTrue(DatabaseHelper.hasAuditLog("ACCOUNT_UNFROZEN", "ACC1007"));

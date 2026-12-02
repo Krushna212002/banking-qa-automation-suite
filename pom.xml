@@ -29,6 +29,7 @@
         <suiteXmlFile>testng.xml</suiteXmlFile>
         <headless>true</headless>
         <browser>chrome</browser>
+        <argLine></argLine>
     </properties>
 
     <dependencies>
@@ -117,7 +118,7 @@
                         <suiteXmlFile>${suiteXmlFile}</suiteXmlFile>
                     </suiteXmlFiles>
                     <argLine>
-                        -javaagent:"${settings.localRepository}/org/aspectj/aspectjweaver/${aspectj.version}/aspectjweaver-${aspectj.version}.jar"
+                        @{argLine} -Dfile.encoding=UTF-8 -javaagent:"${settings.localRepository}/org/aspectj/aspectjweaver/${aspectj.version}/aspectjweaver-${aspectj.version}.jar"
                     </argLine>
                     <systemPropertyVariables>
                         <headless>${headless}</headless>

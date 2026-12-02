@@ -19,16 +19,20 @@ public class AccountsPage extends BasePage {
 
     public AccountsPage(WebDriver driver) {
         super(driver);
-        waitVisible(TABLE);
     }
 
-    public AccountsPage open() {
-        driver.get(ConfigManager.getBaseUrl() + "/accounts");
+    public AccountsPage waitLoaded() {
         waitVisible(TABLE);
         return this;
     }
 
+    public AccountsPage open() {
+        driver.get(ConfigManager.getBaseUrl() + "/accounts");
+        return waitLoaded();
+    }
+
     public AccountsPage search(String query, String status) {
+        waitVisible(SEARCH_INPUT);
         type(SEARCH_INPUT, query);
         selectByValue(STATUS_FILTER, status);
         click(FILTER_BTN);
@@ -37,6 +41,7 @@ public class AccountsPage extends BasePage {
     }
 
     public boolean hasAccountRow(String accountNumber) {
+        waitVisible(TABLE);
         return isPresent(By.cssSelector("[data-testid='account-row-" + accountNumber + "']"));
     }
 
@@ -49,6 +54,7 @@ public class AccountsPage extends BasePage {
         waitVisible(MODAL);
         type(REASON_INPUT, reason);
         click(CONFIRM_BTN);
+        waitVisible(By.cssSelector("[data-testid='toast-banner']"));
         waitVisible(TABLE);
         return this;
     }

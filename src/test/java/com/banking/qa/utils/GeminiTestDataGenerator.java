@@ -106,7 +106,7 @@ public final class GeminiTestDataGenerator {
                 new NegativeTransferCase("SameAccountSelfTransfer", "ACC1005", "ACC1005", "100.00", "cannot be the same"),
                 new NegativeTransferCase("FrozenDestinationAccount", "ACC1005", "ACC1004", "100.00", "FROZEN"),
                 new NegativeTransferCase("ExceedsDailyLimit", "ACC1005", "ACC1006", "75000.01", "daily limit"),
-                new NegativeTransferCase("ExceedsAvailableBalance", "ACC1003", "ACC1006", "999999.00", "Insufficient balance")
+                new NegativeTransferCase("ExceedsAvailableBalance", "ACC1003", "ACC1006", "25000.00", "Insufficient balance")
         );
     }
 }
