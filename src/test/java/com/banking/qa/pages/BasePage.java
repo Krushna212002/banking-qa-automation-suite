@@ -60,6 +60,10 @@ public abstract class BasePage {
         return textOf(By.cssSelector("[data-testid='user-role-badge']"));
     }
 
+    public String getHeaderText() {
+        return textOf(By.cssSelector("[data-testid='top-header']"));
+    }
+
     public String getToastMessage() {
         return textOf(By.cssSelector("[data-testid='toast-banner']"));
     }

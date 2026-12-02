@@ -23,6 +23,7 @@ public class LoginSecurityTest extends BaseTest {
 
         DashboardPage dashboard = loginPage.submitPrefilledLogin();
         Assert.assertEquals(dashboard.getRoleBadge(), "ADMIN");
+        Assert.assertTrue(dashboard.getHeaderText().contains("Omkar Pendharkar"));
         Assert.assertTrue(dashboard.getTotalLiquidity().startsWith("₹"), "Dashboard liquidity KPI must render in INR (₹)");
         Assert.assertTrue(dashboard.areChartsRendered(), "Dashboard liquidity and cashflow charts should be visible");
     }

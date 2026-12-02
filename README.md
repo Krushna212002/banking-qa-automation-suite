@@ -23,7 +23,7 @@ Live Allure Report: **https://Krushna212002.github.io/banking-qa-automation-suit
 
 | Role | Persona &amp; City | Email | Password | Linked Account | Access Scope |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Bank Admin** | `Rajeshwari Deshmukh` (Pune) | `admin@neobank.test` | `Bank@123` | All Accounts (INR) | Full treasury access, customer onboarding, Freeze/Unfreeze modal, loan underwriting, `/audit-logs` |
+| **Bank Admin** | `Omkar Pendharkar` (Nashik, `+91-8263859253`) | `admin@neobank.test` | `Bank@123` | All Accounts (INR) | Full treasury access, customer onboarding, Freeze/Unfreeze modal, loan underwriting, `/audit-logs` |
 | **Retail Customer** | `Atharva Kulkarni` (Pune) | `atharva.kulkarni@neobank.test` | `Customer@123` | `ACC1001` | Personal dashboard (₹ / INR), transfers, beneficiaries, loan applications, CSV statement export, `/profile` (blocked with HTTP `403` on Admin routes) |
 
 ---

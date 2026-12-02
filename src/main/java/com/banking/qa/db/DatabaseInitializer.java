@@ -187,8 +187,8 @@ public final class DatabaseInitializer {
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """;
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
-            insertUser(ps, "admin@neobank.test", "Bank@123", "Rajeshwari Deshmukh", "ADMIN",
-                    "+91-20-6712-4100", "Pune", true, true, null);
+            insertUser(ps, "admin@neobank.test", "Bank@123", "Omkar Pendharkar", "ADMIN",
+                    "+91-8263859253", "Nashik", true, true, null);
             insertUser(ps, "atharva.kulkarni@neobank.test", "Customer@123", "Atharva Kulkarni", "CUSTOMER",
                     "+91-20-6712-4142", "Pune", false, true, "ACC1001");
         }
@@ -395,7 +395,7 @@ public final class DatabaseInitializer {
             insertAudit(ps, "admin@neobank.test", "ADMIN", "ACCOUNT_FROZEN", "ACC1008",
                     "Frozen due to unusual cross-border wire velocity alert (Sangli branch)", "10.20.1.14");
             insertAudit(ps, "admin@neobank.test", "ADMIN", "LOAN_APPROVED", "LN-1002",
-                    "Approved HOME loan LN-1002 (INR 1,20,000.00) and credited ACC1001", "10.20.1.14");
+                    "Approved HOME loan LN-1002 (INR 1,20,000.00) by Omkar Pendharkar (Nashik) and credited ACC1001", "10.20.1.14");
             insertAudit(ps, "atharva.kulkarni@neobank.test", "CUSTOMER", "LOAN_APPLIED", "LN-1001",
                     "Submitted PERSONAL loan application for INR 15,000.00 over 24 months", "192.168.1.40");
         }
