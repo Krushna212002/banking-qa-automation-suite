@@ -34,7 +34,7 @@ Live Allure Report: **https://Krushna212002.github.io/banking-qa-automation-suit
 2. `/dashboard` — Role-aware KPI cards, interactive SVG Cashflow Trend & Canvas Liquidity Mix charts, accounts overview, and live activity feed.
 3. `/accounts` — Server-side search (`?q=`), status filter (`ALL`/`ACTIVE`/`FROZEN`), pagination, and Admin **Freeze / Unfreeze** confirmation modal (`[data-testid="confirm-status-modal"]`).
 4. `/create-account` — Customer onboarding & account opening (`SAVINGS` / `CURRENT` / `SALARY`) with duplicate-email and negative-deposit validation.
-5. `/beneficiaries` — Add, verify, and delete saved Marathi payees with Indian bank IFSC codes linked directly to fund transfers.
+5. `/beneficiaries` — Add, verify, and delete saved payees with Indian bank IFSC codes linked directly to fund transfers.
 6. `/transfer` — Quick beneficiary picker, live INR (`₹`) limit/fee preview, and instant or scheduled atomic fund transfers.
 7. `/loans` — Live JavaScript reducing-balance **EMI Calculator (INR)**, loan application form (`PERSONAL` / `HOME` / `AUTO`), and Admin approval/rejection underwriting table.
 8. `/transactions` — Multi-filter INR transaction ledger and **CSV Statement Download** (`/transactions/export.csv` -> `neobank-statement.csv` with `Amount (INR)`).
