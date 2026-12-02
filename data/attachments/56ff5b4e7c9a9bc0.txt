@@ -1,1 +1,0 @@
-Email=meera.081f4b@neobank.test, Account=ACC3001, Type=SAVINGS, Balance=12500.00, Ref=TXN-OPEN-ACC3001

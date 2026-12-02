@@ -1,1 +1,0 @@
-SELECT balance FROM accounts WHERE account_number = ? [ACC2001] => balance=50000.00

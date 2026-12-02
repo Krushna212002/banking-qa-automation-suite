@@ -1,1 +1,0 @@
-Account=ACC2002, TotalCredits=17500.00, SuccessfulCreditCount=2

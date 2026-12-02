@@ -1,1 +1,0 @@
-customers row_count=6

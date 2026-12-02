@@ -1,0 +1,7 @@
+SELECT c.customer_code, c.full_name, c.email, c.city,
+       a.account_number, a.account_type, a.balance, a.status
+FROM customers c
+INNER JOIN accounts a ON c.id = a.customer_id
+WHERE LOWER(c.email) = ?
+
+-> {customer_code=CUST-1011, full_name=Kavya Reddy, email=kavya.00bd25@neobank.test, city=Hyderabad, account_number=ACC1011, account_type=SAVINGS, balance=12500.00, status=ACTIVE}
