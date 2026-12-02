@@ -1,0 +1,2 @@
+SELECT loan_number, applicant_email, target_account_number, loan_type, principal_amount, monthly_emi, status, reviewed_by FROM loans WHERE loan_number = ?
+-> {loan_number=LN-1003, applicant_email=atharva.kulkarni@neobank.test, target_account_number=ACC1001, loan_type=PERSONAL, principal_amount=8000.00, monthly_emi=369.16, status=APPROVED, reviewed_by=admin@neobank.test}
