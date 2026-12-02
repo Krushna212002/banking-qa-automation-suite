@@ -1,0 +1,1 @@
+actor=admin@neobank.test | details=Changed status from FROZEN to ACTIVE | Reason: QA compliance review cleared

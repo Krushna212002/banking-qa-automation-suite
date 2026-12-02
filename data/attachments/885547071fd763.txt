@@ -4,4 +4,4 @@ FROM customers c
 INNER JOIN accounts a ON c.id = a.customer_id
 WHERE LOWER(c.email) = ?
 
--> {customer_code=CUST-1011, full_name=Gauri Deshpande, email=gauri.d3f5e4@neobank.test, city=Pune, account_number=ACC1011, account_type=SAVINGS, balance=12500.00, status=ACTIVE}
+-> {customer_code=CUST-1011, full_name=Gauri Deshpande, email=gauri.2eb59c@neobank.test, city=Pune, account_number=ACC1011, account_type=SAVINGS, balance=12500.00, status=ACTIVE}

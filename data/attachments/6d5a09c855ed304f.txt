@@ -1,0 +1,1 @@
+actor=admin@neobank.test | details=Changed status from ACTIVE to FROZEN | Reason: Automated QA compliance hold

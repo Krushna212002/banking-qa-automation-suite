@@ -1,0 +1,1 @@
+actor=admin@neobank.test | details=Approved loan LN-1003, credited ₹8000.00 to ACC1001 (TXN-FD833DB2)
