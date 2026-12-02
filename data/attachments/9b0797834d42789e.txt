@@ -1,0 +1,1 @@
+SELECT balance FROM accounts WHERE account_number = ? [ACC1003] => balance=25000.00
