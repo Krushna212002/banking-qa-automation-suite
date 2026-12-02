@@ -1,36 +1,38 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>com.banking.qa</groupId>
     <artifactId>banking-qa-automation-suite</artifactId>
-    <version>1.0.0</version>
-    <name>Banking QA Automation Suite</name>
-    <description>Enterprise Java 21 Selenium + TestNG + MySQL + Allure + Gemini AI Banking QA Automation Framework</description>
+    <version>2.0.0</version>
+    <packaging>jar</packaging>
+
+    <name>NeoBank Core Banking Portal &amp; QA Automation Suite</name>
+    <description>Enterprise-grade NeoBank core banking web portal with MySQL persistence, RBAC, and Selenium/TestNG/Allure QA automation suite.</description>
 
     <properties>
-        <maven.compiler.release>21</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <maven.compiler.source>21</maven.compiler.source>
+        <maven.compiler.target>21</maven.compiler.target>
+        <maven.compiler.release>21</maven.compiler.release>
 
-        <!-- Library Versions -->
         <selenium.version>4.25.0</selenium.version>
         <testng.version>7.10.2</testng.version>
         <mysql.version>8.4.0</mysql.version>
         <allure.version>2.29.0</allure.version>
+        <aspectj.version>1.9.22.1</aspectj.version>
         <jackson.version>2.17.2</jackson.version>
         <log4j.version>2.23.1</log4j.version>
-        <aspectj.version>1.9.22.1</aspectj.version>
 
-        <!-- Configurable Execution Parameters -->
         <suiteXmlFile>testng.xml</suiteXmlFile>
+        <headless>true</headless>
         <browser>chrome</browser>
-        <headless>false</headless>
     </properties>
 
     <dependencies>
-        <!-- Selenium 4 with Selenium Manager -->
+        <!-- Selenium WebDriver -->
         <dependency>
             <groupId>org.seleniumhq.selenium</groupId>
             <artifactId>selenium-java</artifactId>
@@ -42,6 +44,7 @@
             <groupId>org.testng</groupId>
             <artifactId>testng</artifactId>
             <version>${testng.version}</version>
+            <scope>test</scope>
         </dependency>
 
         <!-- MySQL Connector/J -->
@@ -51,7 +54,7 @@
             <version>${mysql.version}</version>
         </dependency>
 
-        <!-- Allure TestNG & AspectJ Weaver -->
+        <!-- Allure TestNG & AspectJ -->
         <dependency>
             <groupId>io.qameta.allure</groupId>
             <artifactId>allure-testng</artifactId>
@@ -63,19 +66,19 @@
             <version>${aspectj.version}</version>
         </dependency>
 
-        <!-- Jackson Databind -->
+        <!-- Jackson JSON -->
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
             <version>${jackson.version}</version>
         </dependency>
-
-        <!-- Log4j2 + SLF4J 2 Bridge -->
         <dependency>
-            <groupId>org.slf4j</groupId>
-            <artifactId>slf4j-api</artifactId>
-            <version>2.0.13</version>
+            <groupId>com.fasterxml.jackson.datatype</groupId>
+            <artifactId>jackson-datatype-jsr310</artifactId>
+            <version>${jackson.version}</version>
         </dependency>
+
+        <!-- Log4j2 -->
         <dependency>
             <groupId>org.apache.logging.log4j</groupId>
             <artifactId>log4j-api</artifactId>
@@ -101,38 +104,42 @@
                 <version>3.13.0</version>
                 <configuration>
                     <release>21</release>
+                    <encoding>UTF-8</encoding>
                 </configuration>
             </plugin>
 
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-dependency-plugin</artifactId>
-                <version>3.8.0</version>
-                <executions>
-                    <execution>
-                        <id>resolve-aspectj-path</id>
-                        <phase>initialize</phase>
-                        <goals>
-                            <goal>properties</goal>
-                        </goals>
-                    </execution>
-                </executions>
-            </plugin>
-
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
-                <version>3.5.0</version>
+                <version>3.3.1</version>
                 <configuration>
                     <suiteXmlFiles>
                         <suiteXmlFile>${suiteXmlFile}</suiteXmlFile>
                     </suiteXmlFiles>
-                    <argLine>-javaagent:"${org.aspectj:aspectjweaver:jar}"</argLine>
+                    <argLine>
+                        -javaagent:"${settings.localRepository}/org/aspectj/aspectjweaver/${aspectj.version}/aspectjweaver-${aspectj.version}.jar"
+                    </argLine>
                     <systemPropertyVariables>
-                        <allure.results.directory>${project.build.directory}/allure-results</allure.results.directory>
-                        <browser>${browser}</browser>
                         <headless>${headless}</headless>
+                        <browser>${browser}</browser>
+                        <allure.results.directory>${project.build.directory}/allure-results</allure.results.directory>
                     </systemPropertyVariables>
+                </configuration>
+                <dependencies>
+                    <dependency>
+                        <groupId>org.aspectj</groupId>
+                        <artifactId>aspectjweaver</artifactId>
+                        <version>${aspectj.version}</version>
+                    </dependency>
+                </dependencies>
+            </plugin>
+
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.4.1</version>
+                <configuration>
+                    <mainClass>com.banking.qa.app.BankingPortalServer</mainClass>
                 </configuration>
             </plugin>
         </plugins>

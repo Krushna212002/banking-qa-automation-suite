@@ -1,79 +1,62 @@
 package com.banking.qa.tests;
 
-import com.banking.qa.ai.GeminiTestDataGenerator;
-import com.banking.qa.ai.TransferPayload;
-import com.banking.qa.base.BaseTest;
+import com.banking.qa.db.DatabaseConnectionFactory;
 import com.banking.qa.pages.LoginPage;
 import com.banking.qa.pages.TransferPage;
-import com.banking.qa.utils.DatabaseHelper;
-import io.qameta.allure.Allure;
-import io.qameta.allure.Description;
-import io.qameta.allure.Epic;
+import com.banking.qa.utils.GeminiTestDataGenerator;
+import com.banking.qa.utils.GeminiTestDataGenerator.NegativeTransferCase;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
-import io.qameta.allure.Story;
 import org.testng.Assert;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
-import java.math.BigDecimal;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.List;
-import java.util.Locale;
 
-@Epic("Core Money Movement")
-@Feature("AI-Assisted Boundary & Negative Transfer Validation")
+@Feature("Boundary Value & Negative Transfer Validation")
 public class NegativeBoundaryTransferTest extends BaseTest {
 
-    @DataProvider(name = "aiNegativeTransferPayloads")
-    public Object[][] aiNegativeTransferPayloads() {
-        List<TransferPayload> payloads = GeminiTestDataGenerator.getNegativeTransferPayloads();
-        Object[][] data = new Object[payloads.size()][1];
-        for (int i = 0; i < payloads.size(); i++) {
-            data[i][0] = payloads.get(i);
+    @DataProvider(name = "negativeTransferCases")
+    public Object[][] negativeTransferCases() {
+        List<NegativeTransferCase> cases = GeminiTestDataGenerator.generateNegativeTransferCases();
+        Object[][] data = new Object[cases.size()][1];
+        for (int i = 0; i < cases.size(); i++) {
+            data[i][0] = cases.get(i);
         }
         return data;
     }
 
-    @Test(dataProvider = "aiNegativeTransferPayloads",
-          groups = {"regression", "negative"},
-          description = "Validate negative & BVA transfer rejection with zero balance drift in MySQL")
-    @Story("Boundary & Negative Financial Payloads")
+    @Test(dataProvider = "negativeTransferCases", groups = {"negative", "transfers"},
+            description = "Verify AI-augmented & BVA negative transfer payloads are rejected without ledger mutation")
     @Severity(SeverityLevel.CRITICAL)
-    @Description("Tests AI-generated/fallback BVA payloads and asserts exact UI validation banner + zero balance mutation in MySQL.")
-    public void testNegativeAndBoundaryTransfers(TransferPayload payload) {
-        Allure.parameter("Scenario", payload.scenarioName());
-        Allure.parameter("Category", payload.category());
-        Allure.parameter("From", payload.fromAccount());
-        Allure.parameter("To", payload.toAccount());
-        Allure.parameter("Amount", payload.amount());
+    public void testNegativeAndBoundaryTransfersRejected(NegativeTransferCase testCase) throws SQLException {
+        String markerDesc = "BVA Reject: " + testCase.caseName();
 
-        BigDecimal beforeFrom = DatabaseHelper.getAccountBalance(payload.fromAccount());
-        BigDecimal beforeTo = DatabaseHelper.getAccountBalance(payload.toAccount());
-
-        TransferPage transferPage = new LoginPage(getDriver())
+        TransferPage transferPage = new LoginPage(driver())
                 .open()
                 .loginAs("admin@neobank.test", "Bank@123")
                 .goToTransfer()
-                .submitTransfer(payload.fromAccount(), payload.toAccount(), payload.amount());
+                .submitTransfer(testCase.fromAccount(), testCase.toAccount(), testCase.amount(), markerDesc);
 
-        Assert.assertTrue(transferPage.isErrorDisplayed(),
-                "Expected error banner for scenario: " + payload.scenarioName());
-
-        String actualError = transferPage.getErrorMessage();
+        String error = transferPage.getErrorMessage();
         Assert.assertTrue(
-                actualError.toLowerCase(Locale.ROOT)
-                        .contains(payload.expectedErrorSnippet().toLowerCase(Locale.ROOT)),
-                String.format("Scenario '%s' error '%s' did not contain expected snippet '%s'",
-                        payload.scenarioName(), actualError, payload.expectedErrorSnippet()));
+                error.toLowerCase().contains(testCase.expectedErrorFragment().toLowerCase()),
+                "Case [" + testCase.caseName() + "] expected error containing '"
+                        + testCase.expectedErrorFragment() + "', got: " + error);
 
-        // Verify zero balance drift in MySQL after rejected transfer
-        BigDecimal afterFrom = DatabaseHelper.getAccountBalance(payload.fromAccount());
-        BigDecimal afterTo = DatabaseHelper.getAccountBalance(payload.toAccount());
-
-        Assert.assertEquals(afterFrom.compareTo(beforeFrom), 0,
-                "Source account balance drifted on rejected scenario: " + payload.scenarioName());
-        Assert.assertEquals(afterTo.compareTo(beforeTo), 0,
-                "Destination account balance drifted on rejected scenario: " + payload.scenarioName());
+        try (Connection conn = DatabaseConnectionFactory.getConnection();
+             PreparedStatement ps = conn.prepareStatement("SELECT COUNT(*) FROM transactions WHERE description = ?")) {
+            ps.setString(1, markerDesc);
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                Assert.assertEquals(rs.getInt(1), 0,
+                        "Rejected transfer [" + testCase.caseName() + "] must never persist a transaction row");
+            }
+        }
     }
 }

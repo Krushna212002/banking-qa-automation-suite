@@ -1,13 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
-<suite name="Banking QA Smoke Suite" parallel="classes" thread-count="2" verbose="1">
-
+<suite name="NeoBank Smoke Suite" parallel="classes" thread-count="2">
     <listeners>
-        <listener class-name="com.banking.qa.utils.RetryAnnotationTransformer"/>
-        <listener class-name="com.banking.qa.utils.TestListener"/>
+        <listener class-name="com.banking.qa.listeners.RetryAnnotationTransformer"/>
+        <listener class-name="com.banking.qa.listeners.TestListener"/>
     </listeners>
 
-    <test name="Banking Critical Path Smoke Tests">
+    <test name="Smoke Verification">
         <groups>
             <run>
                 <include name="smoke"/>
@@ -17,7 +16,9 @@
             <class name="com.banking.qa.tests.LoginSecurityTest"/>
             <class name="com.banking.qa.tests.AccountCreationTest"/>
             <class name="com.banking.qa.tests.FundTransferE2ETest"/>
+            <class name="com.banking.qa.tests.RoleBasedAccessControlTest"/>
+            <class name="com.banking.qa.tests.LoanApprovalE2ETest"/>
+            <class name="com.banking.qa.tests.BeneficiaryAndStatementTest"/>
         </classes>
     </test>
-
 </suite>

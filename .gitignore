@@ -6,26 +6,19 @@ allure-results/
 allure-report/
 *.log
 
-# Maven Wrapper
-!.mvn/wrapper/maven-wrapper.jar
-
 # Secrets & Environment
 .env
 .env.*
 *.local.properties
 secrets/
 
-# IntelliJ IDEA
+# IDE Files
 .idea/
 *.iws
 *.iml
 *.ipr
 out/
-
-# Eclipse / VS Code
-.apt_generated
 .classpath
-.factorypath
 .project
 .settings/
 .vscode/

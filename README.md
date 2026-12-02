@@ -1,134 +1,89 @@
-# Banking QA Automation Suite (`com.banking.qa`)
+# NeoBank Core Banking Portal & Enterprise QA Automation Suite
 
-[![Java 21](https://img.shields.io/badge/Java-21-orange?logo=openjdk)](https://openjdk.org/projects/jdk/21/)
-[![Selenium 4.25+](https://img.shields.io/badge/Selenium-4.25+-43B02A?logo=selenium)](https://www.selenium.dev/)
-[![TestNG 7.10+](https://img.shields.io/badge/TestNG-7.10+-red)](https://testng.org/)
-[![MySQL 8](https://img.shields.io/badge/MySQL-8.0-4479A1?logo=mysql&logoColor=white)](https://www.mysql.com/)
-[![Allure Report](https://img.shields.io/badge/Allure-2.29+-FF5722)](https://allurereport.org/)
-[![Gemini AI](https://img.shields.io/badge/Gemini_AI-BVA_Test_Data-4285F4?logo=google)](https://ai.google.dev/)
+[![NeoBank QA Automation CI](https://github.com/Krushna212002/banking-qa-automation-suite/actions/workflows/ci.yml/badge.svg)](https://github.com/Krushna212002/banking-qa-automation-suite/actions/workflows/ci.yml)
 
-An enterprise-grade, deterministic **Java 21 + Maven + Selenium 4 + TestNG + MySQL 8 + Allure + Gemini AI** full-stack QA automation framework engineered around an embedded, transaction-safe NeoBank web application.
+An enterprise-grade **NeoBank Core Banking Web Portal** and **End-to-End QA Automation Suite** built from scratch with **Java 21**, **MySQL 8**, **Selenium 4.25.0**, **TestNG 7.10.2**, **Allure 2.29.0**, **Jackson 2.17.2**, and **Log4j2 2.23.1**.
 
-> **Live Allure Report (GitHub Pages):** https://Krushna212002.github.io/banking-qa-automation-suite/
+Live Allure Report: **https://Krushna212002.github.io/banking-qa-automation-suite/**
 
 ---
 
-## Architecture Diagram
+## Architecture Overview
 
-```mermaid
-flowchart TB
-    subgraph CI["CI/CD & Build"]
-        GHA["GitHub Actions (MySQL 8 + Java 21 + Chrome)"]
-        MVN["Maven Surefire (testng.xml / smoke-suite.xml)"]
-    end
-
-    subgraph Tests["Test Layer (TestNG + Allure)"]
-        LST["LoginSecurityTest"]
-        ACT["AccountCreationTest"]
-        FTE["FundTransferE2ETest"]
-        NBT["NegativeBoundaryTransferTest"]
-    end
-
-    subgraph Framework["Automation Framework (com.banking.qa)"]
-        BASE["BaseTest + DriverFactory (ThreadLocal WebDriver)"]
-        POM["Fluent Page Objects (BasePage -> Login / Dashboard / CreateAccount / Transfer / Transactions)"]
-        UTIL["ConfigReader + DatabaseHelper + TestListener + RetryAnalyzer"]
-        AI["GeminiTestDataGenerator (Java 21 HttpClient + Jackson + Cache + Fallback)"]
-    end
-
-    subgraph SUT["Embedded NeoBank Application (com.banking.qa.app)"]
-        HTTP["BankingPortalServer (HttpServer :8085 + Session Cookie Auth)"]
-        SVC["BankingService (Atomic JDBC Transactions + Row Locking)"]
-        DB[("MySQL 8 (banking_qa: users, customers, accounts, transactions)")]
-    end
-
-    GHA --> MVN --> Tests
-    Tests --> BASE & POM & UTIL & AI
-    POM -->|Selenium 4 WebDriver| HTTP
-    UTIL -->|PreparedStatement Verification| DB
-    HTTP --> SVC --> DB
-```
+| Layer | Key Components | Responsibilities |
+| :--- | :--- | :--- |
+| **Database & Schema** | `DatabaseConnectionFactory`, `DatabaseInitializer` | MySQL 8 normalized schema (`users`, `customers`, `accounts`, `transactions`, `beneficiaries`, `loans`, `audit_logs`) with deterministic enterprise seed data. |
+| **Core Banking Backend** | `BankingService`, `BankingModels`, `PasswordUtil` | Atomic JDBC transactions (`setAutoCommit(false)`, deadlock-free ordered `SELECT ... FOR UPDATE`, `commit`/`rollback`), EMI calculation, CSV export, RBAC enforcement. |
+| **Embedded Web Portal** | `BankingPortalServer`, `HtmlTemplates` | Java 21 virtual-thread `HttpServer` on port `8085`, `NEO_SESSION` cookie auth, HTTP `403` RBAC protection, dark fintech UI with SVG/Canvas analytics charts and confirmation modals. |
+| **QA Automation Framework** | `DriverFactory`, Fluent Page Objects, `DatabaseHelper`, `GeminiTestDataGenerator`, `RetryAnalyzer`, `TestListener` | `ThreadLocal<WebDriver>` Chrome/Edge support, explicit `WebDriverWait` only (`0` `Thread.sleep` calls), MySQL `INNER JOIN`/`GROUP BY` verification with Allure SQL attachments, Gemini `gemini-3.8-flash` BVA test generation with deterministic fallback. |
 
 ---
 
-## Key Design Patterns & Engineering Highlights
+## Dual-Role Demo Credentials
 
-| Pattern / Practice | Implementation |
+| Role | Email | Password | Linked Account | Access Scope |
+| :--- | :--- | :--- | :--- | :--- |
+| **Bank Admin** | `admin@neobank.test` | `Bank@123` | All Accounts | Full treasury access, customer onboarding, Freeze/Unfreeze modal, loan underwriting, `/audit-logs` |
+| **Retail Customer** | `aarav.sharma@neobank.test` | `Customer@123` | `ACC1001` | Personal dashboard, transfers, beneficiaries, loan applications, CSV statement export, `/profile` (blocked with HTTP `403` on Admin routes) |
+
+---
+
+## Portal Modules (9 Complete Routes)
+
+1. `/login` — Split-screen authentication with one-click `Admin Demo` and `Customer Demo` credential fill buttons.
+2. `/dashboard` — Role-aware KPI cards, interactive SVG Cashflow Trend & Canvas Liquidity Mix charts, accounts overview, and live activity feed.
+3. `/accounts` — Server-side search (`?q=`), status filter (`ALL`/`ACTIVE`/`FROZEN`), pagination, and Admin **Freeze / Unfreeze** confirmation modal (`[data-testid="confirm-status-modal"]`).
+4. `/create-account` — Customer onboarding & account opening (`SAVINGS` / `CURRENT` / `SALARY`) with duplicate-email and negative-deposit validation.
+5. `/beneficiaries` — Add, verify, and delete saved payees linked directly to fund transfers.
+6. `/transfer` — Quick beneficiary picker, live limit/fee preview, and instant or scheduled atomic fund transfers.
+7. `/loans` — Live JavaScript reducing-balance **EMI Calculator**, loan application form (`PERSONAL` / `HOME` / `AUTO`), and Admin approval/rejection underwriting table.
+8. `/transactions` — Multi-filter transaction ledger and **CSV Statement Download** (`/transactions/export.csv` -> `neobank-statement.csv`).
+9. `/audit-logs` (Admin only) & `/profile` (All users) — Immutable security audit trail and profile/2FA toggle preferences.
+
+---
+
+## Automated Test Suites
+
+| Test Class | Scope |
 | :--- | :--- |
-| **Fluent Page Object Model** | `BasePage` + `LoginPage`, `DashboardPage`, `CreateAccountPage`, `TransferPage`, `TransactionsPage` with `data-testid` / CSS / XPath locators and fluent page transitions. |
-| **Zero `Thread.sleep` Synchronization** | Deterministic `WebDriverWait` and `FluentWait` wrappers annotated with Allure `@Step`. |
-| **Thread-Safe Parallel Execution** | `DriverFactory` uses `ThreadLocal<WebDriver>` supporting Chrome & Edge (`-Dbrowser=chrome\|edge`, `-Dheadless=true\|false`) under `parallel="classes" thread-count="2"`. |
-| **Atomic Database SUT & Verification** | `BankingService` uses `setAutoCommit(false)` + ordered `SELECT ... FOR UPDATE` row locking; `DatabaseHelper` verifies persistence via `SELECT ... WHERE`, `INNER JOIN`, `GROUP BY`, and row counts, attaching SQL evidence to Allure. |
-| **Config Priority Hierarchy** | `ConfigReader` resolves `System Property > Environment Variable > config.properties` with zero hardcoded credentials. |
-| **Flake Resilience & Diagnostics** | `RetryAnalyzer` (`maxRetryCount=1`) + `RetryAnnotationTransformer` (`IAnnotationTransformer`), plus `TestListener` (`ITestListener`) capturing full-page screenshots, URLs, and Log4j2 logs on failure. |
-| **AI-Assisted BVA Data Generation** | `GeminiTestDataGenerator` calls Gemini REST API via Java 21 `HttpClient` + Jackson (`GEMINI_API_KEY`, configurable `gemini.model`), validates schema strictly, caches per suite run, and falls back deterministically when offline or rate-limited. |
+| `LoginSecurityTest` | Admin demo-fill login, chart visibility, Customer login/logout session invalidation, invalid password rejection |
+| `AccountCreationTest` | Customer onboarding, MySQL `INNER JOIN` & `GROUP BY` checks, duplicate email & negative deposit rejection |
+| `FundTransferE2ETest` | Atomic transfer debit/credit verification in MySQL `accounts` & `transactions` |
+| `NegativeBoundaryTransferTest` | Gemini AI (`gemini-3.8-flash`) + deterministic BVA negative transfer suite (zero, negative, >2 decimals, self-transfer, frozen target, daily limit, insufficient balance) |
+| `RoleBasedAccessControlTest` | Customer HTTP `403` block on `/audit-logs` + Admin Freeze/Unfreeze modal verified in `accounts` & `audit_logs` |
+| `LoanApprovalE2ETest` | Customer loan application -> Admin approval -> MySQL `loans.status='APPROVED'`, account balance credit & `LOAN_DISBURSAL` row |
+| `BeneficiaryAndStatementTest` | Add beneficiary -> Transfer -> Filter ledger -> Download `target/downloads/neobank-statement.csv` -> Exact row-by-row match against MySQL |
 
 ---
 
-## Embedded Application Seed Data (`banking_qa`)
+## Local Setup & Run Commands
 
-On `@BeforeSuite`, `DatabaseInitializer.resetAndSeedData()` recreates/truncates tables (`users`, `customers`, `accounts`, `transactions`) and seeds deterministic records:
-- **Portal Login:** `admin@neobank.test` / `Bank@123`
-- **Accounts:**
-  - `ACC1001` — `ACTIVE`, Balance `50000.00`, Daily Limit `25000.00`
-  - `ACC1002` — `ACTIVE`, Balance `15000.00`, Daily Limit `25000.00`
-  - `ACC1003` — `FROZEN`, Balance `25000.00`, Daily Limit `10000.00`
-  - `ACC2001` — `ACTIVE`, Balance `50000.00` (isolated E2E transfer sender)
-  - `ACC2002` — `ACTIVE`, Balance `15000.00` (isolated E2E transfer receiver)
-
----
-
-## Prerequisites (Windows 11 / Local Development)
-
-- **Java 21** (JDK 21+)
-- **Apache Maven 3.9+**
-- **MySQL 8.0** running on `localhost:3306`
-- **Chrome** or **Microsoft Edge** (driver binaries resolved automatically via Selenium Manager)
-
-Set environment variables in PowerShell before running:
-
+### 1. Set Required Environment Variables
 ```powershell
-$env:DB_PASSWORD = "your_mysql_root_password"
-# Optional: enable live Gemini BVA payload generation
-$env:GEMINI_API_KEY = "your_gemini_api_key"
-$env:GEMINI_MODEL = "gemini-3.8-flash"
+$env:DB_PASSWORD="your_mysql_root_password"
+# Optional: enable Gemini AI boundary-value payload generation
+$env:GEMINI_API_KEY="your_gemini_api_key"
 ```
 
----
-
-## Local & CI Execution Commands
-
-### 1. Run Full Regression Suite (`testng.xml`)
+### 2. Launch the Standalone Banking Portal (Interactive Mode)
 ```powershell
-mvn clean test
+mvn compile exec:java
+```
+Open `http://localhost:8085` in your browser. Press `Ctrl+C` to stop cleanly.
+
+### 3. Run the QA Automation Suite
+```powershell
+# Full regression suite (parallel=classes, thread-count=2)
+mvn test -Dheadless=true -DsuiteXmlFile=testng.xml
+
+# Smoke suite only
+mvn test -Dheadless=true -DsuiteXmlFile=smoke-suite.xml
+
+# Headed Edge run
+mvn test -Dheadless=false -Dbrowser=edge -DsuiteXmlFile=testng.xml
 ```
 
-### 2. Run Fast Smoke Suite (`smoke-suite.xml`)
-> **PowerShell Note:** Quote `-D` flags containing dots or hyphens (e.g. `"-DsuiteXmlFile=smoke-suite.xml"`).
-```powershell
-mvn clean test "-DsuiteXmlFile=smoke-suite.xml"
-```
-
-### 3. Filter by TestNG Groups / Browser / Headless Mode
-```powershell
-# Run smoke group on headless Chrome
-mvn clean test "-Dgroups=smoke" "-Dbrowser=chrome" "-Dheadless=true"
-
-# Run negative & BVA suite on Microsoft Edge
-mvn clean test "-Dgroups=negative" "-Dbrowser=edge" "-Dheadless=false"
-```
-
-### 4. Generate & View Interactive Allure Report Locally
+### 4. Generate Allure Report Locally
 ```powershell
 allure serve target/allure-results
 ```
-
----
-
-## GitHub Actions CI/CD
-
-Workflow file: [`.github/workflows/ci.yml`](.github/workflows/ci.yml)
-
-1. Configure repository secret `GEMINI_API_KEY` (optional; deterministic fallback engages automatically if unset).
-2. Enable **GitHub Pages** (`Deploy from a branch` -> `gh-pages` / `(root)`) in repository **Settings -> Pages**.
-3. Trigger automatically on push/PR to `main`, or manually via **Actions -> Banking QA Automation CI -> Run workflow** (`regression` or `smoke`).

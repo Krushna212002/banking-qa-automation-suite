@@ -1,76 +1,55 @@
 package com.banking.qa.tests;
 
-import com.banking.qa.base.BaseTest;
+import com.banking.qa.config.ConfigManager;
 import com.banking.qa.pages.DashboardPage;
 import com.banking.qa.pages.LoginPage;
-import com.banking.qa.pages.TransferPage;
 import io.qameta.allure.Description;
-import io.qameta.allure.Epic;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
-import io.qameta.allure.Story;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
-@Epic("Security & Authentication")
-@Feature("Session Cookie Auth & Route Protection")
+@Feature("Authentication & Session Security")
 public class LoginSecurityTest extends BaseTest {
 
-    @Test(groups = {"smoke", "regression"}, description = "Verify valid corporate admin login lands on Dashboard")
-    @Story("Valid Login")
+    @Test(groups = {"smoke", "security"}, description = "Verify Admin login with one-click demo fill and dashboard charts")
     @Severity(SeverityLevel.BLOCKER)
-    @Description("Logs in with valid demo credentials and verifies KPI cards & seeded accounts are loaded.")
-    public void testValidLogin() {
-        DashboardPage dashboard = new LoginPage(getDriver())
-                .open()
-                .loginAs("admin@neobank.test", "Bank@123");
+    @Description("Fills Admin demo credentials via UI button, authenticates, verifies ADMIN badge and SVG/Canvas charts.")
+    public void testAdminLoginWithDemoFill() {
+        LoginPage loginPage = new LoginPage(driver()).open();
+        loginPage.clickDemoAdminFill();
+        Assert.assertEquals(loginPage.getEmailInputValue(), "admin@neobank.test");
 
-        Assert.assertTrue(dashboard.isLoaded(), "Dashboard should be loaded after valid login.");
-        Assert.assertTrue(dashboard.getTotalAccountsKpi() >= 5, "At least 5 seeded accounts should be present.");
-        Assert.assertTrue(dashboard.isAccountVisible("ACC1001"), "Seeded account ACC1001 should appear on Dashboard.");
+        DashboardPage dashboard = loginPage.submitPrefilledLogin();
+        Assert.assertEquals(dashboard.getRoleBadge(), "ADMIN");
+        Assert.assertTrue(dashboard.areChartsRendered(), "Dashboard liquidity and cashflow charts should be visible");
     }
 
-    @Test(groups = {"regression", "negative"}, description = "Verify invalid password is rejected with clear UI error")
-    @Story("Invalid Credentials Rejection")
+    @Test(groups = {"smoke", "security"}, description = "Verify Customer login and logout session invalidation")
     @Severity(SeverityLevel.CRITICAL)
-    public void testInvalidPasswordRejected() {
-        LoginPage loginPage = new LoginPage(getDriver())
+    public void testCustomerLoginAndLogout() {
+        DashboardPage dashboard = new LoginPage(driver())
                 .open()
-                .loginExpectingError("admin@neobank.test", "WrongPass@999");
+                .loginAs("aarav.sharma@neobank.test", "Customer@123");
 
-        Assert.assertTrue(loginPage.isAtLoginPage(), "User should remain on /login after invalid credentials.");
-        Assert.assertTrue(loginPage.getErrorMessage().contains("Invalid email or password"),
-                "Expected clear invalid credentials error message.");
+        Assert.assertEquals(dashboard.getRoleBadge(), "CUSTOMER");
+        Assert.assertTrue(dashboard.getHeading().contains("Personal Wealth"));
+
+        dashboard.logout();
+        driver().get(ConfigManager.getBaseUrl() + "/dashboard");
+        Assert.assertTrue(driver().getCurrentUrl().contains("/login"),
+                "Unauthenticated access after logout must redirect to /login");
     }
 
-    @Test(groups = {"regression", "negative"}, description = "Verify unauthenticated access to protected routes redirects to /login")
-    @Story("Protected Route Guard")
-    @Severity(SeverityLevel.CRITICAL)
-    public void testUnauthenticatedRedirectToLogin() {
-        DashboardPage dashboard = new DashboardPage(getDriver()).open();
-        Assert.assertTrue(dashboard.getCurrentUrl().contains("/login"),
-                "Unauthenticated /dashboard request should redirect to /login.");
-
-        TransferPage transfer = new TransferPage(getDriver()).open();
-        Assert.assertTrue(transfer.getCurrentUrl().contains("/login"),
-                "Unauthenticated /transfer request should redirect to /login.");
-    }
-
-    @Test(groups = {"smoke", "regression"}, description = "Verify logout invalidates session cookie and blocks protected routes")
-    @Story("Logout Session Invalidation")
-    @Severity(SeverityLevel.CRITICAL)
-    public void testLogoutInvalidatesSession() {
-        DashboardPage dashboard = new LoginPage(getDriver())
+    @Test(groups = {"security"}, description = "Verify invalid credentials display error banner and deny access")
+    @Severity(SeverityLevel.NORMAL)
+    public void testInvalidCredentialsRejected() {
+        LoginPage loginPage = new LoginPage(driver())
                 .open()
-                .loginAs("admin@neobank.test", "Bank@123");
-        Assert.assertTrue(dashboard.isLoaded(), "Dashboard should be loaded before logout.");
+                .loginExpectingError("admin@neobank.test", "WrongPass!999");
 
-        LoginPage loginAfterLogout = dashboard.logout();
-        Assert.assertTrue(loginAfterLogout.isAtLoginPage(), "Logout should redirect to /login.");
-
-        new DashboardPage(getDriver()).open();
-        Assert.assertTrue(getDriver().getCurrentUrl().contains("/login"),
-                "Accessing /dashboard after logout must redirect back to /login.");
+        Assert.assertTrue(loginPage.getErrorMessage().contains("Invalid email or password"));
+        Assert.assertTrue(driver().getCurrentUrl().contains("/login"));
     }
 }
