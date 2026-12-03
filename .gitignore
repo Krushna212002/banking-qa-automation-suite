@@ -11,6 +11,7 @@ allure-report/
 .env.*
 *.local.properties
 secrets/
+my-keys.txt
 
 # IDE Files
 .idea/

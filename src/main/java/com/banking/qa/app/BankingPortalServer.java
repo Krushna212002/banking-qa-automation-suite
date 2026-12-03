@@ -169,7 +169,7 @@ public class BankingPortalServer {
         }
         DashboardStats stats = bankingService.getDashboardStats(user);
         PagedResult<Account> accts = bankingService.searchAccounts(user, "", "ALL", 1, 6);
-        PagedResult<TransactionRecord> recent = bankingService.searchTransactions(user, "ALL", "ALL", "", 1, 5);
+        PagedResult<TransactionRecord> recent = bankingService.searchTransactions(user, "ALL", "ALL", "", 1, 20);
         sendHtml(ex, 200, HtmlTemplates.dashboardPage(
                 user, stats, accts.items(), recent.items(), stats.pendingLoans(),
                 queryParam(ex, "success"), queryParam(ex, "error")));

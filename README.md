@@ -14,7 +14,7 @@ Live Allure Report: **https://Krushna212002.github.io/banking-qa-automation-suit
 | :--- | :--- | :--- |
 | **Database & Schema** | `DatabaseConnectionFactory`, `DatabaseInitializer` | MySQL 8 normalized schema (`users`, `customers`, `accounts`, `transactions`, `beneficiaries`, `loans`, `audit_logs`) with deterministic enterprise seed data. |
 | **Core Banking Backend** | `BankingService`, `BankingModels`, `PasswordUtil` | Atomic JDBC transactions (`setAutoCommit(false)`, deadlock-free ordered `SELECT ... FOR UPDATE`, `commit`/`rollback`), EMI calculation, CSV export, RBAC enforcement. |
-| **Embedded Web Portal** | `BankingPortalServer`, `HtmlTemplates` | Java 21 virtual-thread `HttpServer` on port `8085`, `NEO_SESSION` cookie auth, HTTP `403` RBAC protection, dark fintech UI with SVG/Canvas analytics charts and confirmation modals. |
+| **Embedded Web Portal** | `BankingPortalServer`, `HtmlTemplates` | Java 21 virtual-thread `HttpServer` on port `8085`, `NEO_SESSION` cookie auth, HTTP `403` RBAC protection, 2026 Bento Grid + Floating Rail UI (`Outfit` &amp; `IBM Plex Mono`), Warm Porcelain Light / Obsidian Dark theme toggle, interactive 3D metallic card, real-transaction SVG cashflow analytics, and slide-in digital receipt toasts. |
 | **QA Automation Framework** | `DriverFactory`, Fluent Page Objects, `DatabaseHelper`, `GeminiTestDataGenerator`, `RetryAnalyzer`, `TestListener` | `ThreadLocal<WebDriver>` Chrome/Edge support, explicit `WebDriverWait` only (`0` `Thread.sleep` calls), MySQL `INNER JOIN`/`GROUP BY` verification with Allure SQL attachments, Gemini `gemini-3.8-flash` BVA test generation with deterministic fallback. |
 
 ---
@@ -30,8 +30,8 @@ Live Allure Report: **https://Krushna212002.github.io/banking-qa-automation-suit
 
 ## Portal Modules (9 Complete Routes)
 
-1. `/login` — Split-screen authentication with one-click `Admin Demo` and `Customer Demo` credential fill buttons.
-2. `/dashboard` — Role-aware KPI cards, interactive SVG Cashflow Trend & Canvas Liquidity Mix charts, accounts overview, and live activity feed.
+1. `/login` — Asymmetric Floating Bento Showcase authentication with 3D-tilt brushed-metal virtual card, password visibility toggle, and one-click `Admin Demo` / `Customer Demo` quick-fill chips.
+2. `/dashboard` — Bento Grid executive/personal command center featuring a Deep Forest Pine primary balance tile with one-click copy, interactive Mask/Reveal metallic virtual card, real-transaction SVG Cashflow Sparkline, liquidity mix telemetry, and filterable ledger (`All` / `Credits` / `Debits`).
 3. `/accounts` — Server-side search (`?q=`), status filter (`ALL`/`ACTIVE`/`FROZEN`), pagination, and Admin **Freeze / Unfreeze** confirmation modal (`[data-testid="confirm-status-modal"]`).
 4. `/create-account` — Customer onboarding & account opening (`SAVINGS` / `CURRENT` / `SALARY`) with duplicate-email and negative-deposit validation.
 5. `/beneficiaries` — Add, verify, and delete saved payees with Indian bank IFSC codes linked directly to fund transfers.
